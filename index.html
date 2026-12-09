@@ -139,7 +139,6 @@
     .btn-secondary:hover { background: #334155; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
 
     .stat-box {
@@ -178,6 +177,93 @@
     th { background: #f8fafc; font-weight: 700; color: #334155; font-size: 12px; white-space: nowrap; }
     tr:hover td { background: #f8fafc; }
 
+    /* Excel uslubidagi model jadvallari */
+    .excel-model-block {
+      border: 1px solid #94a3b8;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin-bottom: 18px;
+      background: #fff;
+    }
+    .excel-sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0;
+      font-size: 12px;
+      min-width: 680px;
+    }
+    .excel-sheet-table th,
+    .excel-sheet-table td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 8px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .excel-sheet-table td.left-align,
+    .excel-sheet-table th.left-align {
+      text-align: left;
+    }
+    .excel-model-banner {
+      background: #facc15;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 14px;
+      text-align: center !important;
+      padding: 8px !important;
+      letter-spacing: 0.3px;
+    }
+    .excel-head-row th {
+      background: #dc2626;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .excel-head-row th.meta-col {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .excel-head-row th.total-col-head {
+      background: #fef08a;
+      color: #0f172a;
+    }
+    .excel-rate-row td {
+      background: #38bdf8;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .excel-rate-row td.meta-rate-cell {
+      background: #fef9c3;
+      color: #1e293b;
+    }
+    .excel-worker-name {
+      background: #dc2626;
+      color: #ffffff !important;
+      font-weight: 700;
+      text-align: left !important;
+    }
+    .excel-worker-role {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 600;
+    }
+    .excel-total-col {
+      background: #fef08a !important;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .excel-bottom-total td {
+      background: #fef08a !important;
+      color: #0f172a !important;
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .excel-bottom-label {
+      background: #facc15 !important;
+      color: #0f172a !important;
+      font-weight: 800;
+      text-align: left !important;
+    }
+
     .badge { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
     .badge-wait { background: var(--warn-bg); color: var(--warn); }
     .badge-ok { background: var(--success-bg); color: var(--success); }
@@ -191,10 +277,6 @@
       display: inline-flex; align-items: center; gap: 6px;
       background: #f8fafc; border: 1px solid #cbd5e1;
       border-radius: 8px; padding: 5px 9px; margin: 3px 4px 3px 0; font-size: 12px;
-    }
-    .worker-chip {
-      display: inline-block; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;
-      border-radius: 8px; padding: 4px 8px; margin: 2px 4px 2px 0; font-size: 12px;
     }
 
     .model-card-box {
@@ -240,7 +322,6 @@
           <span style="font-size: 11px; font-weight: 700;">nafis-ERP</span>
         </div>
 
-        <!-- Kirish formasi (Ilova ochilishi bilan Rahbar va Chevar alohida tanlanadi) -->
         <div id="loginForm">
           <div class="form-group">
             <label>1. Kirish turini tanlang</label>
@@ -275,7 +356,6 @@
           </div>
         </div>
 
-        <!-- Yangi sex ochish -->
         <div id="newSexForm" class="hidden">
           <div class="form-group">
             <label>Yangi sex nomi</label>
@@ -315,7 +395,6 @@
     </div>
 
     <div class="container">
-      <!-- Bo'limlar menyusi -->
       <div id="adminNavBar" class="nav-bar hidden">
         <button class="nav-btn active" data-sec="secWork" onclick="switchSection('secWork', this)">1. Ish kiritish va Nazorat</button>
         <button class="nav-btn" data-sec="secModels" onclick="switchSection('secModels', this)">2. Modellar va Operatsiyalar</button>
@@ -327,7 +406,7 @@
       <div class="card">
         <div class="body grid-4">
           <div class="stat-box">
-            <span>Jami tikilgan soni</span>
+            <span>Har bir model bo‘yicha jami tikilgan ishlar soni</span>
             <strong id="statCount">0 dona</strong>
           </div>
           <div class="stat-box">
@@ -345,7 +424,7 @@
         </div>
       </div>
 
-      <!-- 1-BO'LIM: ISH KIRITISH, MODELLAR JAMLANMASI VA KUNLIK NAZORAT -->
+      <!-- 1-BO'LIM: ISH KIRITISH, HAR BIR MODEL UCHUN OPERATSIYA VA JAMI JADVALI -->
       <div id="secWork" class="app-section">
         <div class="card">
           <div class="body">
@@ -388,26 +467,14 @@
           </div>
         </div>
 
+        <!-- HAR BIR MODEL UCHUN OPERATSIYALAR USTUNIDA VA TAGIDA JAMI TIKILGAN ISHLAR -->
         <div class="card">
           <div class="body">
             <div class="section-head">
-              <h3>Modellar bo‘yicha jamlanma (har bir model alohida operatsiyalari bilan)</h3>
-              <span class="info-note" style="margin:0;">Har bir modelni qaysi chevar qancha tikkanini ko‘rsatadi</span>
+              <h3>Har bir model bo‘yicha tikilgan ishlar (operatsiyalar va tagida jami)</h3>
+              <span class="info-note" style="margin:0;">Yuqorida model va operatsiyalar, tagida «жами тикилган ишлар»</span>
             </div>
-            <div style="overflow-x: auto;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Model</th>
-                    <th>Model operatsiyalari va narxlari</th>
-                    <th>Jami dona</th>
-                    <th>Model ish haqi</th>
-                    <th>Kimlar tikkan (chevarlar kesimida)</th>
-                  </tr>
-                </thead>
-                <tbody id="modelsSummaryBody"></tbody>
-              </table>
-            </div>
+            <div id="modelSheetsContainer"></div>
           </div>
         </div>
 
@@ -459,7 +526,7 @@
             <div class="body">
               <h3 style="margin-top:0;">Yangi model yaratish</h3>
               <div class="form-group">
-                <label>Model nomi (masalan: Klassik Ko‘ylak, Hoodie, Shim)</label>
+                <label>Model nomi (masalan: Arabiya, Klassik Ko‘ylak, Hoodie)</label>
                 <input id="addModelName" type="text" placeholder="Model nomini yozing" />
               </div>
               <div class="form-group">
@@ -484,7 +551,7 @@
                 </div>
                 <div class="form-group">
                   <label>1 dona narxi (so'm)</label>
-                  <input id="addModelOpRate" type="number" min="1" placeholder="120" />
+                  <input id="addModelOpRate" type="number" min="1" placeholder="500" />
                 </div>
               </div>
               <button class="btn btn-success" onclick="addOperationToModel()">Modelga operatsiya biriktirish</button>
@@ -619,7 +686,7 @@
     let currentUser = null;
     let workshopRef = null;
     let activeSectionId = "secWork";
-    let selectedLoginMode = "rahbar"; // "rahbar" yoki "chevar"
+    let selectedLoginMode = "rahbar";
 
     function selectLoginRole(mode) {
       selectedLoginMode = mode === "chevar" ? "chevar" : "rahbar";
@@ -710,7 +777,6 @@
       };
     }
 
-    // Sexlar ro'yxatini yuklash va URL parametrlarini qo'llash
     db.ref("workshops").on("value", async (snap) => {
       const data = snap.val();
       if (!data) {
@@ -1246,6 +1312,181 @@
       showToast("Hisob-kitobga kiritildi");
     }
 
+    function renderModelSheets(ws, models, allLogs, workerFilter, modelFilter, admin) {
+      const container = document.getElementById("modelSheetsContainer");
+      const activeLogs = allLogs.filter((l) => {
+        const matchWorker = admin
+          ? (workerFilter === "ALL" || String(l.workerLogin).toLowerCase() === workerFilter)
+          : String(l.workerLogin).toLowerCase() === currentUser.login;
+        return matchWorker && l.status !== "qaytarilgan";
+      });
+
+      const modelKeys = Object.keys(models);
+      activeLogs.forEach((l) => {
+        const key = l.modelId || l.modelName || "boshqa_model";
+        if (!modelKeys.includes(key)) modelKeys.push(key);
+      });
+
+      const filteredModelKeys = modelFilter === "ALL"
+        ? modelKeys
+        : modelKeys.filter((k) => k === modelFilter || (models[k] && models[k].name === (models[modelFilter]?.name)));
+
+      if (!filteredModelKeys.length) {
+        container.innerHTML = `<div class="info-note" style="text-align:center; padding:16px;">Hozircha modellar yoki tikilgan ishlar yo'q</div>`;
+        return 0;
+      }
+
+      const chevars = Object.values(ws.users || {}).filter((u) => !isAdminUser(u));
+      let allModelsSewnTotal = 0;
+
+      container.innerHTML = filteredModelKeys.map((mKey) => {
+        const mObj = models[mKey] || {};
+        const mName = mObj.name || mKey;
+        const mLogs = activeLogs.filter(
+          (l) => (l.modelId === mKey) || (!l.modelId && l.modelName === mName)
+        );
+
+        const opColumns = [];
+        const seenOpKeys = new Set();
+
+        Object.entries(mObj.operations || {}).forEach(([opId, op]) => {
+          const opName = op.name || opId;
+          const colKey = opName.trim().toLowerCase();
+          if (!seenOpKeys.has(colKey)) {
+            seenOpKeys.add(colKey);
+            opColumns.push({
+              key: colKey,
+              name: opName,
+              rate: Number(op.rate) || 0
+            });
+          }
+        });
+
+        mLogs.forEach((l) => {
+          const opName = l.operationName || "Operatsiya";
+          const colKey = opName.trim().toLowerCase();
+          if (!seenOpKeys.has(colKey)) {
+            seenOpKeys.add(colKey);
+            opColumns.push({
+              key: colKey,
+              name: opName,
+              rate: Number(l.rate) || 0
+            });
+          }
+        });
+
+        const workerRowsMeta = [];
+        const seenWorkers = new Set();
+
+        if (admin) {
+          const sourceUsers = workerFilter === "ALL"
+            ? chevars
+            : chevars.filter((u) => String(u.login).toLowerCase() === workerFilter);
+
+          sourceUsers.forEach((u) => {
+            const wKey = String(u.login).toLowerCase();
+            if (!seenWorkers.has(wKey)) {
+              seenWorkers.add(wKey);
+              workerRowsMeta.push({ login: wKey, name: u.name || u.login, roleLabel: "Швейка" });
+            }
+          });
+        } else {
+          const wKey = String(currentUser.login).toLowerCase();
+          seenWorkers.add(wKey);
+          workerRowsMeta.push({ login: wKey, name: currentUser.name || currentUser.login, roleLabel: "Швейка" });
+        }
+
+        mLogs.forEach((l) => {
+          const wKey = String(l.workerLogin || "").toLowerCase();
+          if (!wKey) return;
+          if (!admin && wKey !== String(currentUser.login).toLowerCase()) return;
+          if (admin && workerFilter !== "ALL" && wKey !== workerFilter) return;
+          if (!seenWorkers.has(wKey)) {
+            seenWorkers.add(wKey);
+            workerRowsMeta.push({ login: wKey, name: l.workerName || l.workerLogin, roleLabel: "Швейка" });
+          }
+        });
+
+        const colTotals = {};
+        opColumns.forEach((c) => { colTotals[c.key] = 0; });
+        let grandModelCount = 0;
+        let rateRowSum = 0;
+
+        const bodyRowsHtml = workerRowsMeta.map((w) => {
+          let rowSum = 0;
+          const cellsHtml = opColumns.map((c) => {
+            const cnt = mLogs
+              .filter(
+                (l) =>
+                  String(l.workerLogin || "").toLowerCase() === w.login &&
+                  String(l.operationName || "").trim().toLowerCase() === c.key
+              )
+              .reduce((s, l) => s + (Number(l.count) || 0), 0);
+            colTotals[c.key] += cnt;
+            rowSum += cnt;
+            grandModelCount += cnt;
+            return `<td>${cnt ? cnt.toLocaleString() : 0}</td>`;
+          }).join("");
+
+          return `
+            <tr>
+              <td class="excel-worker-name">${escapeHtml(w.name)}</td>
+              <td class="excel-worker-role">${escapeHtml(w.roleLabel)}</td>
+              ${cellsHtml}
+              <td class="excel-total-col">${rowSum.toLocaleString()}</td>
+            </tr>
+          `;
+        }).join("");
+
+        allModelsSewnTotal += grandModelCount;
+
+        const opHeaderCells = opColumns.map((c) => `<th>${escapeHtml(c.name)}</th>`).join("");
+        const opRateCells = opColumns.map((c) => {
+          const r = Number(c.rate) || 0;
+          rateRowSum += r;
+          return `<td>${r.toLocaleString()}</td>`;
+        }).join("");
+        const bottomOpTotalCells = opColumns.map((c) => `<td>${(colTotals[c.key] || 0).toLocaleString()}</td>`).join("");
+
+        return `
+          <div class="excel-model-block">
+            <table class="excel-sheet-table">
+              <thead>
+                <tr>
+                  <th colspan="${2 + opColumns.length + 1}" class="excel-model-banner">
+                    ${escapeHtml(mName)}${mObj.code ? ` (${escapeHtml(mObj.code)})` : ""}
+                  </th>
+                </tr>
+                <tr class="excel-head-row">
+                  <th class="left-align meta-col">Ф.И.Ш</th>
+                  <th class="meta-col">иш жойи</th>
+                  ${opHeaderCells || "<th>Операция</th>"}
+                  <th class="total-col-head">итого</th>
+                </tr>
+                <tr class="excel-rate-row">
+                  <td class="left-align meta-rate-cell" colspan="2">Narxi (so'm)</td>
+                  ${opRateCells || "<td>0</td>"}
+                  <td class="meta-rate-cell">${rateRowSum.toLocaleString()}</td>
+                </tr>
+              </thead>
+              <tbody>
+                ${bodyRowsHtml || `<tr><td colspan="${2 + opColumns.length + 1}" style="padding:12px; color:#64748b;">Ma'lumot yo'q</td></tr>`}
+              </tbody>
+              <tfoot>
+                <tr class="excel-bottom-total">
+                  <td colspan="2" class="excel-bottom-label">жами тикилган ишлар</td>
+                  ${bottomOpTotalCells || "<td>0</td>"}
+                  <td>${grandModelCount.toLocaleString()}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        `;
+      }).join("");
+
+      return allModelsSewnTotal;
+    }
+
     function renderAll() {
       if (!currentUser || !currentWorkshopId) return;
       const ws = workshopsCache[currentWorkshopId] || {};
@@ -1258,81 +1499,7 @@
       const modelFilter = document.getElementById("filterModel").value || "ALL";
       const statusFilter = document.getElementById("filterStatus").value || "ALL";
 
-      const modelSumBody = document.getElementById("modelsSummaryBody");
-      modelSumBody.innerHTML = "";
-
-      const activeLogsForSummary = allLogs.filter((l) => {
-        const matchWorker = admin
-          ? (workerFilter === "ALL" || String(l.workerLogin).toLowerCase() === workerFilter)
-          : String(l.workerLogin).toLowerCase() === currentUser.login;
-        return matchWorker && l.status !== "qaytarilgan";
-      });
-
-      const modelKeys = Object.keys(models);
-      activeLogsForSummary.forEach((l) => {
-        const key = l.modelId || l.modelName || "boshqa_model";
-        if (!modelKeys.includes(key)) modelKeys.push(key);
-      });
-
-      if (!modelKeys.length) {
-        modelSumBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b; padding:16px;">Hozircha modellar kiritilmagan</td></tr>`;
-      } else {
-        modelKeys.forEach((mKey) => {
-          const mObj = models[mKey] || {};
-          const mName = mObj.name || mKey;
-          const mLogs = activeLogsForSummary.filter(
-            (l) => (l.modelId === mKey) || (!l.modelId && l.modelName === mName)
-          );
-
-          const mCount = mLogs.reduce((s, l) => s + (Number(l.count) || 0), 0);
-          const mEarned = mLogs.reduce((s, l) => s + (Number(l.total) || 0), 0);
-
-          const opsEntries = Object.values(mObj.operations || {});
-          const opsHtml = opsEntries.length
-            ? opsEntries
-                .map((o) => `<span class="op-chip">${escapeHtml(o.name)}: <strong>${Number(o.rate || 0).toLocaleString()}</strong></span>`)
-                .join("")
-            : "<span style='color:var(--muted);'>Operatsiya kiritilmagan</span>";
-
-          const byWorker = {};
-          mLogs.forEach((l) => {
-            const wKey = String(l.workerLogin || "").toLowerCase();
-            if (!byWorker[wKey]) {
-              byWorker[wKey] = {
-                name: l.workerName || l.workerLogin,
-                count: 0,
-                total: 0,
-                ops: new Set()
-              };
-            }
-            byWorker[wKey].count += Number(l.count) || 0;
-            byWorker[wKey].total += Number(l.total) || 0;
-            if (l.operationName) byWorker[wKey].ops.add(l.operationName);
-          });
-
-          const workerChips = Object.values(byWorker).length
-            ? Object.values(byWorker)
-                .map(
-                  (w) =>
-                    `<span class="worker-chip"><strong>${escapeHtml(w.name)}</strong>: ${w.count.toLocaleString()} dona (${w.total.toLocaleString()} so'm) — <em>${escapeHtml([...w.ops].join(", "))}</em></span>`
-                )
-                .join("")
-            : "<span style='color:var(--muted);'>Hali tikilmagan</span>";
-
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td>
-              <span class="model-tag">${escapeHtml(mName)}</span>
-              ${mObj.code ? `<div style="font-size:11px; color:var(--muted); margin-top:3px;">${escapeHtml(mObj.code)}</div>` : ""}
-            </td>
-            <td>${opsHtml}</td>
-            <td><strong>${mCount.toLocaleString()} dona</strong></td>
-            <td><strong>${mEarned.toLocaleString()} so'm</strong></td>
-            <td>${workerChips}</td>
-          `;
-          modelSumBody.appendChild(tr);
-        });
-      }
+      const totalModelSewnCount = renderModelSheets(ws, models, allLogs, workerFilter, modelFilter, admin);
 
       const visibleLogs = allLogs
         .filter((l) => {
@@ -1385,7 +1552,6 @@
         return matchWorker && matchModel && l.status !== "qaytarilgan";
       });
 
-      const totalCount = calcLogs.reduce((s, l) => s + (Number(l.count) || 0), 0);
       const totalEarned = calcLogs.reduce((s, l) => s + (Number(l.total) || 0), 0);
 
       const calcAdjs = allAdjs.filter((a) =>
@@ -1399,7 +1565,7 @@
       const jarima = calcAdjs.filter((a) => a.type === "jarima").reduce((s, a) => s + (Number(a.amount) || 0), 0);
       const netPay = totalEarned + bonus - avans - jarima;
 
-      document.getElementById("statCount").textContent = `${totalCount.toLocaleString()} dona`;
+      document.getElementById("statCount").textContent = `${Number(totalModelSewnCount || 0).toLocaleString()} dona`;
       document.getElementById("statEarned").textContent = `${totalEarned.toLocaleString()} so'm`;
       document.getElementById("statAdjSummary").textContent =
         `${avans.toLocaleString()} / ${bonus.toLocaleString()} / ${jarima.toLocaleString()}`;
@@ -1528,7 +1694,7 @@
           Artikul: mObj.code || "",
           Operatsiyalar: opsList,
           Tikkan_Chevarlar: workersList,
-          Jami_Dona: mLogs.reduce((s, l) => s + (Number(l.count) || 0), 0),
+          Jami_Tikilgan_Ishlar: mLogs.reduce((s, l) => s + (Number(l.count) || 0), 0),
           Jami_Summa_Som: mLogs.reduce((s, l) => s + (Number(l.total) || 0), 0)
         };
       });
@@ -1558,7 +1724,7 @@
 
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(oylikRows), "Oylik_Hisob");
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(modelRows), "Modellar_Jamlanmasi");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(modelRows), "Modellar_Jadvali");
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kunlikRows), "Kunlik_Ishlar");
       XLSX.writeFile(wb, `${(ws.title || "Nafis").replace(/\s+/g, "_")}_hisobot.xlsx`);
     }
