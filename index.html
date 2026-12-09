@@ -139,6 +139,7 @@
     .btn-secondary:hover { background: #334155; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
 
     .stat-box {
@@ -273,6 +274,10 @@
       background: var(--primary-light); color: var(--primary-dark); border: 1px solid #bfdbfe;
       padding: 4px 9px; border-radius: 8px; font-weight: 700; font-size: 12px; display: inline-block;
     }
+    .limit-tag {
+      background: #fef9c3; color: #854d0e; border: 1px solid #fde047;
+      padding: 4px 9px; border-radius: 8px; font-weight: 700; font-size: 12px; display: inline-block;
+    }
     .op-chip {
       display: inline-flex; align-items: center; gap: 6px;
       background: #f8fafc; border: 1px solid #cbd5e1;
@@ -286,6 +291,30 @@
     .model-card-head {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px;
+    }
+
+    .pos-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .pos-summary-item {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .pos-summary-item strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .pos-summary-item .pos-qty {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary-dark);
     }
 
     .error { color: var(--danger); font-size: 13px; margin: 8px 0; min-height: 18px; font-weight: 600; }
@@ -456,14 +485,29 @@
                 <input id="workDateInput" type="date" />
               </div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-top:12px;">
-                <div id="previewCalc" style="font-size: 14px; font-weight: 700; color: var(--primary);">
-                  Hisob: 0 × 0 = 0 so'm
+                <div>
+                  <div id="previewCalc" style="font-size: 14px; font-weight: 700; color: var(--primary);">
+                    Hisob: 0 × 0 = 0 so'm
+                  </div>
+                  <div id="modelQuotaInfo" class="info-note" style="margin-top:2px;"></div>
                 </div>
                 <button class="btn btn-sm" style="padding: 10px 20px; font-size: 14px;" onclick="handleSaveDailyWork()">
                   Ishni saqlash
                 </button>
               </div>
             </div>
+            <div id="workLimitError" class="error"></div>
+          </div>
+        </div>
+
+        <!-- CHEVAR PROFILIDA TIKKAN ISH POZITSIYALARINI ALOHIDA JAMLASH -->
+        <div id="chevarPositionsCard" class="card hidden">
+          <div class="body">
+            <div class="section-head">
+              <h3>Mening pozitsiyalar bo‘yicha jamlangan ishlarim</h3>
+              <span class="info-note" style="margin:0;">Har bir model va pozitsiya (operatsiya) bo‘yicha alohida yig‘indi</span>
+            </div>
+            <div id="chevarPositionsContainer" class="pos-summary-grid"></div>
           </div>
         </div>
 
@@ -529,9 +573,15 @@
                 <label>Model nomi (masalan: Arabiya, Klassik Ko‘ylak, Hoodie)</label>
                 <input id="addModelName" type="text" placeholder="Model nomini yozing" />
               </div>
-              <div class="form-group">
-                <label>Izoh / Artikul (ixtiyoriy)</label>
-                <input id="addModelCode" type="text" placeholder="Masalan: M-101" />
+              <div class="grid-2" style="gap:10px;">
+                <div class="form-group">
+                  <label>Izoh / Artikul (ixtiyoriy)</label>
+                  <input id="addModelCode" type="text" placeholder="Masalan: M-101" />
+                </div>
+                <div class="form-group">
+                  <label>Tikuvga kirgan soni (dona)</label>
+                  <input id="addModelIncomingQty" type="number" min="1" placeholder="Masalan: 300" />
+                </div>
               </div>
               <button class="btn" onclick="addModel()">Yangi modelni saqlash</button>
             </div>
@@ -563,7 +613,7 @@
           <div class="body">
             <div class="section-head">
               <h3>Barcha modellar va ularga biriktirilgan operatsiyalar</h3>
-              <span class="info-note" style="margin:0;">Narxni o‘zgartirish yoki operatsiyani o‘chirish mumkin</span>
+              <span class="info-note" style="margin:0;">Tikuvga kirgan sonini tahrirlash, narxni o‘zgartirish yoki operatsiyani o‘chirish mumkin</span>
             </div>
             <div id="modelsCatalogContainer"></div>
           </div>
@@ -765,6 +815,7 @@
           model_asosiy: {
             name: "Asosiy Model",
             code: "M-01",
+            incomingQty: 1000,
             operations: {
               op_elka: { name: "elka", rate: 120 },
               op_yeng_tayyor: { name: "yeng tayyorlash", rate: 120 },
@@ -948,11 +999,34 @@
           model_default: {
             name: "Asosiy Model",
             code: "",
+            incomingQty: 0,
             operations: ws.operations
           }
         };
       }
       return {};
+    }
+
+    function getModelIncomingLimit(mObj) {
+      return Number(mObj?.incomingQty ?? mObj?.limit ?? mObj?.totalQty ?? 0) || 0;
+    }
+
+    function getOperationTotalSewn(allLogs, modelId, modelName, opId, opName) {
+      const targetOpKey = String(opName || "").trim().toLowerCase();
+      return allLogs
+        .filter((l) => {
+          if (l.status === "qaytarilgan") return false;
+          const sameModel =
+            (modelId && l.modelId === modelId) ||
+            (!l.modelId && modelName && l.modelName === modelName) ||
+            (modelName && String(l.modelName || "").trim().toLowerCase() === String(modelName).trim().toLowerCase());
+          if (!sameModel) return false;
+          const sameOp =
+            (opId && l.operationId === opId) ||
+            (targetOpKey && String(l.operationName || "").trim().toLowerCase() === targetOpKey);
+          return sameOp;
+        })
+        .reduce((sum, l) => sum + (Number(l.count) || 0), 0);
     }
 
     function configureRoleViews() {
@@ -974,6 +1048,7 @@
       document.getElementById("btnExportExcel").classList.toggle("hidden", !admin);
       document.getElementById("thActions").classList.toggle("hidden", !admin);
       document.getElementById("rahbarFilterWorker").classList.toggle("hidden", !admin);
+      document.getElementById("chevarPositionsCard").classList.toggle("hidden", admin);
 
       if (!admin) {
         switchSection("secWork");
@@ -1037,7 +1112,8 @@
       manageModelSel.innerHTML = "";
 
       modelEntries.forEach(([mId, mObj]) => {
-        const labelText = mObj.code ? `${mObj.name} (${mObj.code})` : (mObj.name || mId);
+        const incQty = getModelIncomingLimit(mObj);
+        const labelText = `${mObj.name || mId}${mObj.code ? ` (${mObj.code})` : ""} — Kirgan: ${incQty.toLocaleString()} dona`;
 
         const o1 = document.createElement("option");
         o1.value = mId;
@@ -1046,7 +1122,7 @@
 
         const o2 = document.createElement("option");
         o2.value = mId;
-        o2.textContent = labelText;
+        o2.textContent = mObj.code ? `${mObj.name} (${mObj.code})` : (mObj.name || mId);
         filterModelSel.appendChild(o2);
 
         const o3 = document.createElement("option");
@@ -1114,18 +1190,40 @@
         if (prevOp && modelOps[prevOp]) opSel.value = prevOp;
       }
 
+      document.getElementById("workLimitError").textContent = "";
       updatePreviewTotal();
     }
 
     function updatePreviewTotal() {
       const ws = workshopsCache[currentWorkshopId] || {};
       const models = getModelsMap(ws);
+      const allLogs = Object.values(ws.logs || {});
       const modelId = document.getElementById("workModelSelect").value;
+      const modelObj = models[modelId];
       const opId = document.getElementById("workOpSelect").value;
-      const rate = Number(models[modelId]?.operations?.[opId]?.rate) || 0;
+      const opObj = modelObj?.operations?.[opId];
+      const rate = Number(opObj?.rate) || 0;
       const count = Number(document.getElementById("workCountInput").value) || 0;
+
       document.getElementById("previewCalc").textContent =
         `Hisob: ${count.toLocaleString()} × ${rate.toLocaleString()} = ${(count * rate).toLocaleString()} so'm`;
+
+      const quotaEl = document.getElementById("modelQuotaInfo");
+      if (!modelObj) {
+        quotaEl.textContent = "";
+        return;
+      }
+
+      const incomingLimit = getModelIncomingLimit(modelObj);
+      if (!opObj) {
+        quotaEl.textContent = `Model tikuvga kirgan soni: ${incomingLimit.toLocaleString()} dona`;
+        return;
+      }
+
+      const alreadySewnOp = getOperationTotalSewn(allLogs, modelId, modelObj.name, opId, opObj.name);
+      const remainingOp = Math.max(0, incomingLimit - alreadySewnOp);
+      quotaEl.textContent =
+        `Tikuvga kirgan: ${incomingLimit.toLocaleString()} dona | "${opObj.name}" pozitsiyada tikilgan: ${alreadySewnOp.toLocaleString()} dona | Qolgan limit: ${remainingOp.toLocaleString()} dona`;
     }
 
     async function handleSaveDailyWork() {
@@ -1133,6 +1231,9 @@
       const ws = workshopsCache[currentWorkshopId] || {};
       const admin = isAdminUser(currentUser);
       const models = getModelsMap(ws);
+      const allLogs = Object.values(ws.logs || {});
+      const errEl = document.getElementById("workLimitError");
+      errEl.textContent = "";
 
       const workerLogin = admin
         ? (document.getElementById("workWorkerSelect").value || currentUser.login)
@@ -1154,6 +1255,17 @@
         return;
       }
 
+      const incomingLimit = getModelIncomingLimit(modelObj);
+      const currentOpSewn = getOperationTotalSewn(allLogs, modelId, modelObj.name, opId, opObj.name);
+      const newTotalForOp = currentOpSewn + count;
+
+      if (newTotalForOp > incomingLimit) {
+        const msg = `"${modelObj.name}" modeli tikuvga ${incomingLimit.toLocaleString()} dona kirgan. "${opObj.name}" pozitsiyada hozir ${currentOpSewn.toLocaleString()} dona bor — qo‘shilsa ${newTotalForOp.toLocaleString()} dona bo‘lib, kirgan sondan oshib ketadi! Ish qabul qilinmadi.`;
+        errEl.textContent = msg;
+        alert(msg);
+        return;
+      }
+
       const rate = Number(opObj.rate) || 0;
       await db.ref(`workshops/${currentWorkshopId}/logs`).push({
         workerLogin,
@@ -1172,6 +1284,7 @@
       });
 
       document.getElementById("workCountInput").value = "";
+      errEl.textContent = "";
       updatePreviewTotal();
       showToast("Ish muvaffaqiyatli saqlandi");
     }
@@ -1180,7 +1293,10 @@
       if (!isAdminUser(currentUser)) return;
       const name = document.getElementById("addModelName").value.trim();
       const code = document.getElementById("addModelCode").value.trim();
+      const incomingQty = Number(document.getElementById("addModelIncomingQty").value);
+
       if (!name) return alert("Model nomini kiriting.");
+      if (!incomingQty || incomingQty <= 0) return alert("Modelning tikuvga kirgan sonini kiriting.");
 
       const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "model";
       const modelId = `${slug}_${Math.floor(100 + Math.random() * 900)}`;
@@ -1188,13 +1304,47 @@
       await db.ref(`workshops/${currentWorkshopId}/models/${modelId}`).set({
         name,
         code,
+        incomingQty,
         operations: {}
       });
 
       document.getElementById("addModelName").value = "";
       document.getElementById("addModelCode").value = "";
+      document.getElementById("addModelIncomingQty").value = "";
       document.getElementById("manageOpModelSelect").value = modelId;
-      showToast(`"${name}" modeli qo'shildi`);
+      showToast(`"${name}" modeli (${incomingQty.toLocaleString()} dona) qo'shildi`);
+    }
+
+    async function editModelIncomingQty(modelId, modelName, currentQty) {
+      if (!isAdminUser(currentUser)) return;
+      const ws = workshopsCache[currentWorkshopId] || {};
+      const models = getModelsMap(ws);
+      const mObj = models[modelId] || {};
+      const allLogs = Object.values(ws.logs || {});
+
+      const nextVal = prompt(`"${modelName}" modelining tikuvga kirgan soni (dona):`, currentQty || 0);
+      if (nextVal === null) return;
+      const qty = Number(nextVal);
+      if (!qty || qty <= 0) return alert("To'g'ri son kiriting.");
+
+      let maxOpSewn = 0;
+      Object.entries(mObj.operations || {}).forEach(([opId, op]) => {
+        const sewn = getOperationTotalSewn(allLogs, modelId, modelName, opId, op.name);
+        if (sewn > maxOpSewn) maxOpSewn = sewn;
+      });
+      allLogs.forEach((l) => {
+        if (l.status !== "qaytarilgan" && ((l.modelId === modelId) || (!l.modelId && l.modelName === modelName))) {
+          const sewn = getOperationTotalSewn(allLogs, modelId, modelName, l.operationId, l.operationName);
+          if (sewn > maxOpSewn) maxOpSewn = sewn;
+        }
+      });
+
+      if (qty < maxOpSewn) {
+        return alert(`Tikuvga kirgan son (${qty.toLocaleString()}) allaqachon tikilgan pozitsiya sonidan (${maxOpSewn.toLocaleString()}) kam bo'la olmaydi.`);
+      }
+
+      await db.ref(`workshops/${currentWorkshopId}/models/${modelId}/incomingQty`).set(qty);
+      showToast("Modelning tikuvga kirgan soni yangilandi");
     }
 
     async function deleteModel(modelId, modelName) {
@@ -1312,6 +1462,54 @@
       showToast("Hisob-kitobga kiritildi");
     }
 
+    function renderChevarPositionsSummary(allLogs, modelFilter, statusFilter) {
+      const container = document.getElementById("chevarPositionsContainer");
+      if (!container || !currentUser || isAdminUser(currentUser)) return;
+
+      const myKey = String(currentUser.login || "").toLowerCase();
+      const myLogs = allLogs.filter((l) => {
+        const sameWorker = String(l.workerLogin || "").toLowerCase() === myKey;
+        const matchModel = modelFilter === "ALL" || l.modelId === modelFilter || l.modelName === modelFilter;
+        const matchStatus = statusFilter === "ALL" || (l.status || "kutilmoqda") === statusFilter;
+        return sameWorker && matchModel && matchStatus && l.status !== "qaytarilgan";
+      });
+
+      if (!myLogs.length) {
+        container.innerHTML = `<div class="info-note">Hozircha tikilgan pozitsiyalar yo'q.</div>`;
+        return;
+      }
+
+      const grouped = {};
+      myLogs.forEach((l) => {
+        const mName = l.modelName || "Model";
+        const opName = l.operationName || "Operatsiya";
+        const key = `${mName.trim().toLowerCase()}__${opName.trim().toLowerCase()}`;
+        if (!grouped[key]) {
+          grouped[key] = {
+            modelName: mName,
+            opName: opName,
+            count: 0,
+            total: 0
+          };
+        }
+        grouped[key].count += Number(l.count) || 0;
+        grouped[key].total += Number(l.total) || 0;
+      });
+
+      container.innerHTML = Object.values(grouped)
+        .map(
+          (item) => `
+          <div class="pos-summary-item">
+            <span class="model-tag" style="margin-bottom:6px;">${escapeHtml(item.modelName)}</span>
+            <strong>Pozitsiya: ${escapeHtml(item.opName)}</strong>
+            <div class="pos-qty">${Number(item.count).toLocaleString()} dona</div>
+            <div class="info-note" style="margin-top:3px;">Jami: ${Number(item.total).toLocaleString()} so'm</div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
     function renderModelSheets(ws, models, allLogs, workerFilter, modelFilter, admin) {
       const container = document.getElementById("modelSheetsContainer");
       const activeLogs = allLogs.filter((l) => {
@@ -1342,6 +1540,7 @@
       container.innerHTML = filteredModelKeys.map((mKey) => {
         const mObj = models[mKey] || {};
         const mName = mObj.name || mKey;
+        const incQty = getModelIncomingLimit(mObj);
         const mLogs = activeLogs.filter(
           (l) => (l.modelId === mKey) || (!l.modelId && l.modelName === mName)
         );
@@ -1454,7 +1653,7 @@
               <thead>
                 <tr>
                   <th colspan="${2 + opColumns.length + 1}" class="excel-model-banner">
-                    ${escapeHtml(mName)}${mObj.code ? ` (${escapeHtml(mObj.code)})` : ""}
+                    ${escapeHtml(mName)}${mObj.code ? ` (${escapeHtml(mObj.code)})` : ""} — Tikuvga kirgan: ${incQty.toLocaleString()} dona
                   </th>
                 </tr>
                 <tr class="excel-head-row">
@@ -1498,6 +1697,11 @@
       const workerFilter = admin ? (document.getElementById("rahbarFilterWorker").value || "ALL") : currentUser.login;
       const modelFilter = document.getElementById("filterModel").value || "ALL";
       const statusFilter = document.getElementById("filterStatus").value || "ALL";
+
+      updatePreviewTotal();
+      if (!admin) {
+        renderChevarPositionsSummary(allLogs, modelFilter, statusFilter);
+      }
 
       const totalModelSewnCount = renderModelSheets(ws, models, allLogs, workerFilter, modelFilter, admin);
 
@@ -1579,16 +1783,20 @@
         } else {
           catalogEl.innerHTML = mEntries
             .map(([mId, mObj]) => {
+              const incQty = getModelIncomingLimit(mObj);
               const opsList = Object.entries(mObj.operations || {});
               const opsMarkup = opsList.length
                 ? opsList
                     .map(
-                      ([opId, op]) => `
-                      <span class="op-chip">
-                        <strong>${escapeHtml(op.name)}</strong> — ${Number(op.rate || 0).toLocaleString()} so'm
-                        <button class="btn btn-xs btn-secondary" onclick="editModelOperationRate('${mId}','${opId}','${escapeHtml(op.name)}',${Number(op.rate || 0)})">Narx</button>
-                        <button class="btn btn-xs btn-danger" onclick="deleteModelOperation('${mId}','${opId}')">×</button>
-                      </span>`
+                      ([opId, op]) => {
+                        const opSewn = getOperationTotalSewn(allLogs, mId, mObj.name, opId, op.name);
+                        return `
+                        <span class="op-chip">
+                          <strong>${escapeHtml(op.name)}</strong> — ${Number(op.rate || 0).toLocaleString()} so'm (${opSewn.toLocaleString()}/${incQty.toLocaleString()})
+                          <button class="btn btn-xs btn-secondary" onclick="editModelOperationRate('${mId}','${opId}','${escapeHtml(op.name)}',${Number(op.rate || 0)})">Narx</button>
+                          <button class="btn btn-xs btn-danger" onclick="deleteModelOperation('${mId}','${opId}')">×</button>
+                        </span>`;
+                      }
                     )
                     .join("")
                 : `<span class="info-note">Ushbu modelga hali operatsiya qo‘shilmagan.</span>`;
@@ -1598,9 +1806,13 @@
                   <div class="model-card-head">
                     <div>
                       <span class="model-tag">${escapeHtml(mObj.name)}</span>
+                      <span class="limit-tag" style="margin-left:6px;">Tikuvga kirgan: ${incQty.toLocaleString()} dona</span>
                       ${mObj.code ? `<span class="info-note" style="margin-left:8px;">Artikul: ${escapeHtml(mObj.code)}</span>` : ""}
                     </div>
-                    <button class="btn btn-xs btn-danger" onclick="deleteModel('${mId}','${escapeHtml(mObj.name)}')">Modelni o'chirish</button>
+                    <div class="action-group">
+                      <button class="btn btn-xs btn-secondary" onclick="editModelIncomingQty('${mId}','${escapeHtml(mObj.name)}',${incQty})">Kirgan sonini o'zgartirish</button>
+                      <button class="btn btn-xs btn-danger" onclick="deleteModel('${mId}','${escapeHtml(mObj.name)}')">Modelni o'chirish</button>
+                    </div>
                   </div>
                   <div>${opsMarkup}</div>
                 </div>
@@ -1686,12 +1898,14 @@
       }));
 
       const modelRows = Object.entries(models).map(([mId, mObj]) => {
+        const incQty = getModelIncomingLimit(mObj);
         const mLogs = allLogs.filter((l) => (l.modelId === mId || l.modelName === mObj.name) && l.status !== "qaytarilgan");
         const workersList = [...new Set(mLogs.map((l) => l.workerName || l.workerLogin))].join(", ");
         const opsList = Object.values(mObj.operations || {}).map((o) => `${o.name} (${o.rate})`).join(", ");
         return {
           Model: mObj.name || mId,
           Artikul: mObj.code || "",
+          Tikuvga_Kirgan_Soni: incQty,
           Operatsiyalar: opsList,
           Tikkan_Chevarlar: workersList,
           Jami_Tikilgan_Ishlar: mLogs.reduce((s, l) => s + (Number(l.count) || 0), 0),
