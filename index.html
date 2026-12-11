@@ -51,6 +51,14 @@
     .header h1 { margin: 0 0 6px; font-size: 25px; letter-spacing: -0.4px; }
     .header p { margin: 0; font-size: 13px; opacity: 0.92; }
 
+    .tabs { display: flex; background: #f8fafc; border-bottom: 1px solid var(--border); }
+    .tab {
+      flex: 1; padding: 13px; text-align: center; cursor: pointer;
+      font-weight: 700; font-size: 14px; color: var(--muted);
+      border-bottom: 3px solid transparent; transition: 0.15s;
+    }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); background: #fff; }
+
     .role-selector {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -292,16 +300,20 @@
 
   <div id="toastBox" class="toast"></div>
 
-  <!-- KIRISH OYNASI (YANGI SEX OCHISH KIRISHDA YO'Q) -->
+  <!-- KIRISH VA YANGI SEX OYNASI -->
   <div id="authView" class="auth-wrap">
     <div class="card">
       <div class="header">
-        <h1>admin Azizillo Tursunov</h1>
-        <p>Nafis ERP Pro — tekstil sexi, modellar va ish haqi nazorati</p>
+        <h1>Nafis ERP Pro</h1>
+        <p>Har bir model uchun alohida operatsiyalar va boshliq nazorati</p>
+      </div>
+      <div class="tabs">
+        <div id="tabLogin" class="tab active" onclick="switchAuthTab('login')">Profilga kirish</div>
+        <div id="tabNewSex" class="tab" onclick="switchAuthTab('new')">Sex sozlamasi</div>
       </div>
       <div class="body">
         <div class="status-bar">
-          <span><span class="dot-live"></span><span id="syncStatus">admin Azizillo Tursunov</span></span>
+          <span><span class="dot-live"></span><span id="syncStatus">Onlayn sinxronlash faol</span></span>
           <span style="font-size: 11px; font-weight: 700;">nafis-ERP</span>
         </div>
 
@@ -337,8 +349,29 @@
           <div id="loginError" class="error"></div>
           <button id="loginSubmitBtn" class="btn" onclick="performLogin()">Rahbar sifatida tizimga kirish</button>
           <div id="roleLoginHint" class="info-note">
-            Yangi tekstil sexini ochish faqat rahbar (admin) profili orqali amalga oshiriladi.
+            Rahbar profili orqali modellar, operatsiyalar, barcha chevarlar ishi va oyliklar boshqariladi.
           </div>
+        </div>
+
+        <div id="newSexForm" class="hidden">
+          <div class="form-group">
+            <label>Sex nomi (faqat tekstil)</label>
+            <input id="newSexName" type="text" value="tekstil" placeholder="tekstil" />
+          </div>
+          <div class="form-group">
+            <label>Boshliq / Admin ismi</label>
+            <input id="newAdminName" type="text" placeholder="Boshliq ismi" />
+          </div>
+          <div class="form-group">
+            <label>Boshliq logini</label>
+            <input id="newAdminLogin" type="text" placeholder="admin" />
+          </div>
+          <div class="form-group">
+            <label>Boshliq paroli / PIN</label>
+            <input id="newAdminPass" type="text" placeholder="1234" />
+          </div>
+          <div id="newSexError" class="error"></div>
+          <button class="btn btn-success" onclick="createNewWorkshop()">tekstil sexini saqlash / yangilash</button>
         </div>
       </div>
     </div>
@@ -348,7 +381,7 @@
   <div id="appView" class="hidden">
     <div class="topbar">
       <div>
-        <strong id="headerTopAdminTitle">admin Azizillo Tursunov</strong>
+        <strong id="headerWorkshopTitle">tekstil</strong>
         <span id="headerRolePill" class="role-pill"></span>
         <div id="headerUserMeta" style="font-size: 12px; color: #cbd5e1; margin-top: 3px;"></div>
       </div>
@@ -613,19 +646,18 @@
         </div>
       </div>
 
-      <!-- 4-BO'LIM: CHEVAR PROFILLARI, TEKSTIL SEXI VA PAROL/PIN BOSHQARUVI (FAQAT BOSHLIQ) -->
+      <!-- 4-BO'LIM: CHEVAR PROFILLARI VA PAROL/PIN BOSHQARUVI (FAQAT BOSHLIQ) -->
       <div id="secWorkers" class="app-section hidden">
         <div class="card">
           <div class="body">
-            <h3 style="margin-top:0;">Yangi tekstil sexini ochish / nomini o‘zgartirish (Faqat Admin)</h3>
+            <h3 style="margin-top:0;">Sex nomini o‘zgartirish (Rahbar)</h3>
             <div class="grid-2" style="align-items:end;">
               <div class="form-group" style="margin-bottom:0;">
-                <label>Sex nomi (faqat tekstil)</label>
-                <input id="editWorkshopTitleInput" type="text" value="tekstil" placeholder="tekstil" />
+                <label>Yangi sex nomi</label>
+                <input id="editWorkshopTitleInput" type="text" placeholder="Masalan: tekstil" />
               </div>
-              <div class="action-group">
-                <button class="btn btn-sm btn-success" onclick="openTekstilWorkshopByAdmin()">Yangi tekstil sexini ochish</button>
-                <button class="btn btn-sm btn-secondary" onclick="renameWorkshopTitle()">Nomni saqlash</button>
+              <div>
+                <button class="btn btn-secondary" onclick="renameWorkshopTitle()">Nomni saqlash</button>
               </div>
             </div>
           </div>
@@ -685,7 +717,6 @@
     const db = firebase.database();
 
     const FIXED_WORKSHOP_ID = "tekstil";
-    const DEFAULT_ADMIN_NAME = "Azizillo Tursunov";
     let workshopsCache = {};
     let currentWorkshopId = FIXED_WORKSHOP_ID;
     let currentUser = null;
@@ -719,7 +750,7 @@
       submitBtn.className = `btn ${isRahbarMode ? "" : "btn-success"}`;
 
       document.getElementById("roleLoginHint").textContent = isRahbarMode
-        ? "Yangi tekstil sexini ochish faqat rahbar (admin) profili orqali amalga oshiriladi."
+        ? "Rahbar profili orqali modellar, operatsiyalar, barcha chevarlar ishi va oyliklar boshqariladi."
         : "Chevar profili orqali har bir chevar faqat o‘zining tikkan ishlarini kiritadi va shaxsiy hisobini ko‘radi.";
       document.getElementById("loginError").textContent = "";
     }
@@ -754,7 +785,7 @@
         createdAt: Date.now(),
         users: {
           [safeLogin]: {
-            name: adminName || DEFAULT_ADMIN_NAME,
+            name: adminName || "Boshliq",
             login: safeLogin,
             pass: String(adminPass || "1234"),
             role: "admin"
@@ -794,7 +825,7 @@
       const data = snap.val();
       if (!data || !data[FIXED_WORKSHOP_ID]) {
         await db.ref(`workshops/${FIXED_WORKSHOP_ID}`).set(
-          getInitialWorkshopPayload("tekstil", DEFAULT_ADMIN_NAME, "admin", "1234")
+          getInitialWorkshopPayload("tekstil", "Boshliq", "admin", "1234")
         );
         return;
       }
@@ -806,22 +837,47 @@
       }
     });
 
-    async function openTekstilWorkshopByAdmin() {
-      if (!isAdminUser(currentUser) || !workshopRef) {
-        showToast("Yangi sexni faqat admin ocha oladi.");
+    function switchAuthTab(mode) {
+      const isLogin = mode === "login";
+      document.getElementById("tabLogin").className = `tab ${isLogin ? "active" : ""}`;
+      document.getElementById("tabNewSex").className = `tab ${!isLogin ? "active" : ""}`;
+      document.getElementById("loginForm").className = isLogin ? "" : "hidden";
+      document.getElementById("newSexForm").className = !isLogin ? "" : "hidden";
+      document.getElementById("loginError").textContent = "";
+      document.getElementById("newSexError").textContent = "";
+    }
+
+    async function createNewWorkshop() {
+      const sexTitle = (document.getElementById("newSexName").value || "tekstil").trim();
+      const adminName = (document.getElementById("newAdminName").value || "Boshliq").trim();
+      const adminLogin = (document.getElementById("newAdminLogin").value || "admin").trim().toLowerCase();
+      const adminPass = (document.getElementById("newAdminPass").value || "1234").trim();
+      const errEl = document.getElementById("newSexError");
+
+      if (!adminLogin || !adminPass) {
+        errEl.textContent = "Boshliq logini va parolini kiriting.";
         return;
       }
-      const inputEl = document.getElementById("editWorkshopTitleInput");
-      const entered = (inputEl ? inputEl.value : "tekstil").trim();
-      if (entered.toLowerCase() !== "tekstil") {
-        showToast("Faqat «tekstil» sexini ochish mumkin.");
-        return;
+
+      const existing = workshopsCache[FIXED_WORKSHOP_ID];
+      if (!existing) {
+        await db.ref(`workshops/${FIXED_WORKSHOP_ID}`).set(
+          getInitialWorkshopPayload(sexTitle || "tekstil", adminName, adminLogin, adminPass)
+        );
+      } else {
+        await db.ref(`workshops/${FIXED_WORKSHOP_ID}/title`).set(sexTitle || "tekstil");
+        await db.ref(`workshops/${FIXED_WORKSHOP_ID}/users/${adminLogin}`).set({
+          name: adminName,
+          login: adminLogin,
+          pass: String(adminPass),
+          role: "admin"
+        });
       }
-      if (!confirm("Yangi «tekstil» sexi tuzilmasini yaratib/tiklaysizmi?")) return;
-      await workshopRef.set(
-        getInitialWorkshopPayload("tekstil", currentUser.name || DEFAULT_ADMIN_NAME, currentUser.login || "admin", currentUser.pass || "1234")
-      );
-      showToast("Yangi «tekstil» sexi ochildi!");
+
+      errEl.textContent = "";
+      showToast("tekstil sexi sozlamalari saqlandi!");
+      switchAuthTab("login");
+      document.getElementById("loginInput").value = adminLogin;
     }
 
     function performLogin() {
@@ -1238,9 +1294,9 @@
 
       const adminMode = isAdminUser(currentUser);
       const wsTitle = ws.title || "tekstil";
-      document.getElementById("headerTopAdminTitle").textContent = "admin Azizillo Tursunov";
+      document.getElementById("headerWorkshopTitle").textContent = wsTitle;
       document.getElementById("headerUserMeta").textContent =
-        `Sex: ${wsTitle} | Profil: ${currentUser.name} (${currentUser.login})`;
+        `Foydalanuvchi: ${currentUser.name} (${currentUser.login})`;
 
       const editTitleInput = document.getElementById("editWorkshopTitleInput");
       if (editTitleInput && document.activeElement !== editTitleInput) {
