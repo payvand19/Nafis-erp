@@ -139,6 +139,7 @@
     .btn-secondary:hover { background: #334155; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
 
     .stat-box {
@@ -197,6 +198,10 @@
       padding: 7px 8px;
       text-align: center;
       vertical-align: middle;
+    }
+    .excel-sheet-table td.left-align,
+    .excel-sheet-table th.left-align {
+      text-align: left;
     }
     .excel-model-banner {
       background: #facc15;
@@ -268,6 +273,10 @@
       background: var(--primary-light); color: var(--primary-dark); border: 1px solid #bfdbfe;
       padding: 4px 9px; border-radius: 8px; font-weight: 700; font-size: 12px; display: inline-block;
     }
+    .limit-tag {
+      background: #fef9c3; color: #854d0e; border: 1px solid #fde047;
+      padding: 4px 9px; border-radius: 8px; font-weight: 700; font-size: 12px; display: inline-block;
+    }
     .op-chip {
       display: inline-flex; align-items: center; gap: 6px;
       background: #f8fafc; border: 1px solid #cbd5e1;
@@ -281,6 +290,30 @@
     .model-card-head {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px;
+    }
+
+    .pos-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .pos-summary-item {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .pos-summary-item strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .pos-summary-item .pos-qty {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary-dark);
     }
 
     .error { color: var(--danger); font-size: 13px; margin: 8px 0; min-height: 18px; font-weight: 600; }
@@ -300,7 +333,6 @@
 
   <div id="toastBox" class="toast"></div>
 
-  <!-- KIRISH VA YANGI SEX OYNASI -->
   <div id="authView" class="auth-wrap">
     <div class="card">
       <div class="header">
@@ -309,7 +341,7 @@
       </div>
       <div class="tabs">
         <div id="tabLogin" class="tab active" onclick="switchAuthTab('login')">Profilga kirish</div>
-        <div id="tabNewSex" class="tab" onclick="switchAuthTab('new')">Sex sozlamasi</div>
+        <div id="tabNewSex" class="tab" onclick="switchAuthTab('new')">Yangi sex ochish</div>
       </div>
       <div class="body">
         <div class="status-bar">
@@ -333,10 +365,8 @@
           </div>
 
           <div class="form-group">
-            <label>2. Sex (faqat tekstil)</label>
-            <select id="workshopSelect">
-              <option value="tekstil">tekstil</option>
-            </select>
+            <label>2. Sexni tanlang</label>
+            <select id="workshopSelect"></select>
           </div>
           <div class="form-group">
             <label id="loginFieldLabel">3. Rahbar logini</label>
@@ -355,8 +385,8 @@
 
         <div id="newSexForm" class="hidden">
           <div class="form-group">
-            <label>Sex nomi (faqat tekstil)</label>
-            <input id="newSexName" type="text" value="tekstil" placeholder="tekstil" />
+            <label>Yangi sex nomi</label>
+            <input id="newSexName" type="text" placeholder="Masalan: Nafis Tikuv Sexi" />
           </div>
           <div class="form-group">
             <label>Boshliq / Admin ismi</label>
@@ -371,22 +401,20 @@
             <input id="newAdminPass" type="text" placeholder="1234" />
           </div>
           <div id="newSexError" class="error"></div>
-          <button class="btn btn-success" onclick="createNewWorkshop()">tekstil sexini saqlash / yangilash</button>
+          <button class="btn btn-success" onclick="createNewWorkshop()">Sex va Boshliq profilini yaratish</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ASOSIY ISH OYNASI -->
   <div id="appView" class="hidden">
     <div class="topbar">
       <div>
-        <strong id="headerWorkshopTitle">tekstil</strong>
+        <strong id="headerWorkshopTitle">Nafis ERP</strong>
         <span id="headerRolePill" class="role-pill"></span>
         <div id="headerUserMeta" style="font-size: 12px; color: #cbd5e1; margin-top: 3px;"></div>
       </div>
       <div class="action-group">
-        <button id="btnRenameWorkshop" class="btn btn-sm btn-secondary hidden" onclick="renameWorkshopTitle()">Sex nomini o‘zgartirish</button>
         <button id="btnExportExcel" class="btn btn-sm btn-success hidden" onclick="exportToExcel()">Excel hisobot</button>
         <button class="btn btn-sm btn-danger" onclick="logout()">Chiqish</button>
       </div>
@@ -400,7 +428,6 @@
         <button class="nav-btn" data-sec="secWorkers" onclick="switchSection('secWorkers', this)">4. Chevar profillari</button>
       </div>
 
-      <!-- Ko'rsatkichlar -->
       <div class="card">
         <div class="body grid-4">
           <div class="stat-box">
@@ -422,7 +449,6 @@
         </div>
       </div>
 
-      <!-- 1-BO'LIM: ISH KIRITISH, HAR BIR MODEL UCHUN OPERATSIYA VA JAMI JADVALI -->
       <div id="secWork" class="app-section">
         <div class="card">
           <div class="body">
@@ -454,18 +480,31 @@
                 <input id="workDateInput" type="date" />
               </div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-top:12px;">
-                <div id="previewCalc" style="font-size: 14px; font-weight: 700; color: var(--primary);">
-                  Hisob: 0 × 0 = 0 so'm
+                <div>
+                  <div id="previewCalc" style="font-size: 14px; font-weight: 700; color: var(--primary);">
+                    Hisob: 0 × 0 = 0 so'm
+                  </div>
+                  <div id="modelQuotaInfo" class="info-note" style="margin-top:2px;"></div>
                 </div>
                 <button class="btn btn-sm" style="padding: 10px 20px; font-size: 14px;" onclick="handleSaveDailyWork()">
                   Ishni saqlash
                 </button>
               </div>
             </div>
+            <div id="workLimitError" class="error"></div>
           </div>
         </div>
 
-        <!-- HAR BIR MODEL UCHUN OPERATSIYALAR USTUNIDA VA TAGIDA JAMI TIKILGAN ISHLAR -->
+        <div id="chevarPositionsCard" class="card hidden">
+          <div class="body">
+            <div class="section-head">
+              <h3>Mening pozitsiyalar bo‘yicha jamlangan ishlarim</h3>
+              <span class="info-note" style="margin:0;">Har bir model va pozitsiya (operatsiya) bo‘yicha alohida yig‘indi</span>
+            </div>
+            <div id="chevarPositionsContainer" class="pos-summary-grid"></div>
+          </div>
+        </div>
+
         <div class="card">
           <div class="body">
             <div class="section-head">
@@ -517,7 +556,6 @@
         </div>
       </div>
 
-      <!-- 2-BO'LIM: MODELLAR VA HAR BIR MODELNING ALOHIDA OPERATSIYALARI (FAQAT BOSHLIQ) -->
       <div id="secModels" class="app-section hidden">
         <div class="grid-2">
           <div class="card">
@@ -527,9 +565,15 @@
                 <label>Model nomi (masalan: Arabiya, Klassik Ko‘ylak, Hoodie)</label>
                 <input id="addModelName" type="text" placeholder="Model nomini yozing" />
               </div>
-              <div class="form-group">
-                <label>Izoh / Artikul (ixtiyoriy)</label>
-                <input id="addModelCode" type="text" placeholder="Masalan: M-101" />
+              <div class="grid-2" style="gap:10px;">
+                <div class="form-group">
+                  <label>Izoh / Artikul (ixtiyoriy)</label>
+                  <input id="addModelCode" type="text" placeholder="Masalan: M-101" />
+                </div>
+                <div class="form-group">
+                  <label>Tikuvga kirgan soni (dona)</label>
+                  <input id="addModelIncomingQty" type="number" min="1" placeholder="Masalan: 300" />
+                </div>
               </div>
               <button class="btn" onclick="addModel()">Yangi modelni saqlash</button>
             </div>
@@ -561,14 +605,13 @@
           <div class="body">
             <div class="section-head">
               <h3>Barcha modellar va ularga biriktirilgan operatsiyalar</h3>
-              <span class="info-note" style="margin:0;">Narxni o‘zgartirish yoki operatsiyani o‘chirish faqat rahbar uchun</span>
+              <span class="info-note" style="margin:0;">Tikuvga kirgan sonini tahrirlash, narxni o‘zgartirish yoki operatsiyani o‘chirish mumkin</span>
             </div>
             <div id="modelsCatalogContainer"></div>
           </div>
         </div>
       </div>
 
-      <!-- 3-BO'LIM: OYLIK HISOB-KITOB VA AVANS/BONUS/JARIMA (FAQAT BOSHLIQ) -->
       <div id="secPayroll" class="app-section hidden">
         <div class="card">
           <div class="body">
@@ -600,28 +643,6 @@
         <div class="card">
           <div class="body">
             <div class="section-head">
-              <h3>Kiritilgan avans, bonus va jarimalar ro‘yxati</h3>
-              <span class="info-note" style="margin:0;">Avans yoki boshqa yozuvni olib tashlash mumkin</span>
-            </div>
-            <div style="overflow-x: auto;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Chevar</th>
-                    <th>Turi</th>
-                    <th>Summa (so'm)</th>
-                    <th>Boshqaruv</th>
-                  </tr>
-                </thead>
-                <tbody id="adjustmentsTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="body">
-            <div class="section-head">
               <h3>Chevarlarning oylik hisob-kitobi</h3>
               <span class="info-note" style="margin:0;">Qaytarilgan ishlar oylik hisobiga kirmaydi</span>
             </div>
@@ -646,23 +667,7 @@
         </div>
       </div>
 
-      <!-- 4-BO'LIM: CHEVAR PROFILLARI VA PAROL/PIN BOSHQARUVI (FAQAT BOSHLIQ) -->
       <div id="secWorkers" class="app-section hidden">
-        <div class="card">
-          <div class="body">
-            <h3 style="margin-top:0;">Sex nomini o‘zgartirish (Rahbar)</h3>
-            <div class="grid-2" style="align-items:end;">
-              <div class="form-group" style="margin-bottom:0;">
-                <label>Yangi sex nomi</label>
-                <input id="editWorkshopTitleInput" type="text" placeholder="Masalan: tekstil" />
-              </div>
-              <div>
-                <button class="btn btn-secondary" onclick="renameWorkshopTitle()">Nomni saqlash</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <div class="card">
           <div class="body">
             <h3 style="margin-top:0;">Yangi chevar profili yaratish</h3>
@@ -716,9 +721,8 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    const FIXED_WORKSHOP_ID = "tekstil";
     let workshopsCache = {};
-    let currentWorkshopId = FIXED_WORKSHOP_ID;
+    let currentWorkshopId = null;
     let currentUser = null;
     let workshopRef = null;
     let activeSectionId = "secWork";
@@ -781,7 +785,7 @@
     function getInitialWorkshopPayload(title, adminName, adminLogin, adminPass) {
       const safeLogin = (adminLogin || "admin").trim().toLowerCase();
       return {
-        title: title || "tekstil",
+        title: title || "Nafis",
         createdAt: Date.now(),
         users: {
           [safeLogin]: {
@@ -801,6 +805,7 @@
           model_asosiy: {
             name: "Asosiy Model",
             code: "M-01",
+            incomingQty: 1000,
             operations: {
               op_elka: { name: "elka", rate: 120 },
               op_yeng_tayyor: { name: "yeng tayyorlash", rate: 120 },
@@ -813,444 +818,583 @@
       };
     }
 
-    function syncWorkshopSelector(data) {
-      const sel = document.getElementById("workshopSelect");
-      const tekstilObj = data && data[FIXED_WORKSHOP_ID] ? data[FIXED_WORKSHOP_ID] : null;
-      const titleText = (tekstilObj && tekstilObj.title) ? tekstilObj.title : "tekstil";
-      sel.innerHTML = `<option value="${FIXED_WORKSHOP_ID}">${escapeHtml(titleText)}</option>`;
-      sel.value = FIXED_WORKSHOP_ID;
-    }
-
     db.ref("workshops").on("value", async (snap) => {
       const data = snap.val();
-      if (!data || !data[FIXED_WORKSHOP_ID]) {
-        await db.ref(`workshops/${FIXED_WORKSHOP_ID}`).set(
-          getInitialWorkshopPayload("tekstil", "Boshliq", "admin", "1234")
+      if (!data) {
+        await db.ref("workshops/nafis").set(
+          getInitialWorkshopPayload("Nafis", "Boshliq", "admin", "1234")
         );
         return;
       }
-      workshopsCache = { [FIXED_WORKSHOP_ID]: data[FIXED_WORKSHOP_ID] };
-      syncWorkshopSelector(workshopsCache);
+      workshopsCache = data;
+      const sel = document.getElementById("workshopSelect");
+      const prev = sel.value;
+      sel.innerHTML = "";
+      Object.entries(data).forEach(([id, ws]) => {
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = ws.title || id;
+        sel.appendChild(opt);
+      });
 
-      if (currentUser && currentWorkshopId === FIXED_WORKSHOP_ID) {
-        renderAll();
+      const params = new URLSearchParams(window.location.search);
+      const sexParam = params.get("sex");
+      const loginParam = params.get("login");
+      const roleParam = params.get("role");
+
+      if (roleParam === "chevar" || roleParam === "rahbar") {
+        selectLoginRole(roleParam);
+      }
+
+      if (prev && data[prev]) {
+        sel.value = prev;
+      } else if (sexParam) {
+        const match = Object.entries(data).find(
+          ([id, ws]) =>
+            id.toLowerCase() === sexParam.toLowerCase() ||
+            String(ws.title || "").toLowerCase() === sexParam.toLowerCase()
+        );
+        if (match) sel.value = match[0];
+      } else if (data.nafis) {
+        sel.value = "nafis";
+      }
+
+      if (loginParam && !document.getElementById("loginInput").value) {
+        document.getElementById("loginInput").value = loginParam.trim();
+        if (!roleParam && loginParam.trim().toLowerCase() !== "admin" && loginParam.trim().toLowerCase() !== "rahbar") {
+          selectLoginRole("chevar");
+        }
       }
     });
 
     function switchAuthTab(mode) {
-      const isLogin = mode === "login";
-      document.getElementById("tabLogin").className = `tab ${isLogin ? "active" : ""}`;
-      document.getElementById("tabNewSex").className = `tab ${!isLogin ? "active" : ""}`;
-      document.getElementById("loginForm").className = isLogin ? "" : "hidden";
-      document.getElementById("newSexForm").className = !isLogin ? "" : "hidden";
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabNewSex").classList.toggle("active", mode === "new");
+      document.getElementById("loginForm").classList.toggle("hidden", mode !== "login");
+      document.getElementById("newSexForm").classList.toggle("hidden", mode !== "new");
       document.getElementById("loginError").textContent = "";
       document.getElementById("newSexError").textContent = "";
     }
 
+    function switchSection(secId, btnEl) {
+      activeSectionId = secId;
+      document.querySelectorAll(".app-section").forEach((el) => {
+        el.classList.toggle("hidden", el.id !== secId);
+      });
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.sec === secId);
+      });
+    }
+
     async function createNewWorkshop() {
-      const sexTitle = (document.getElementById("newSexName").value || "tekstil").trim();
-      const adminName = (document.getElementById("newAdminName").value || "Boshliq").trim();
-      const adminLogin = (document.getElementById("newAdminLogin").value || "admin").trim().toLowerCase();
-      const adminPass = (document.getElementById("newAdminPass").value || "1234").trim();
+      const sexName = document.getElementById("newSexName").value.trim();
+      const adminName = document.getElementById("newAdminName").value.trim() || "Boshliq";
+      const adminLogin = document.getElementById("newAdminLogin").value.trim().toLowerCase();
+      const adminPass = document.getElementById("newAdminPass").value.trim();
       const errEl = document.getElementById("newSexError");
 
-      if (!adminLogin || !adminPass) {
-        errEl.textContent = "Boshliq logini va parolini kiriting.";
+      if (!sexName || !adminLogin || !adminPass) {
+        errEl.textContent = "Sex nomi, login va parolni kiriting.";
         return;
       }
 
-      const existing = workshopsCache[FIXED_WORKSHOP_ID];
-      if (!existing) {
-        await db.ref(`workshops/${FIXED_WORKSHOP_ID}`).set(
-          getInitialWorkshopPayload(sexTitle || "tekstil", adminName, adminLogin, adminPass)
-        );
-      } else {
-        await db.ref(`workshops/${FIXED_WORKSHOP_ID}/title`).set(sexTitle || "tekstil");
-        await db.ref(`workshops/${FIXED_WORKSHOP_ID}/users/${adminLogin}`).set({
-          name: adminName,
-          login: adminLogin,
-          pass: String(adminPass),
-          role: "admin"
-        });
-      }
+      const slug = sexName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "sex";
+      const wsId = `${slug}_${Math.floor(1000 + Math.random() * 9000)}`;
 
-      errEl.textContent = "";
-      showToast("tekstil sexi sozlamalari saqlandi!");
+      await db.ref(`workshops/${wsId}`).set(
+        getInitialWorkshopPayload(sexName, adminName, adminLogin, adminPass)
+      );
+
       switchAuthTab("login");
+      selectLoginRole("rahbar");
+      document.getElementById("workshopSelect").value = wsId;
       document.getElementById("loginInput").value = adminLogin;
+      document.getElementById("passInput").value = adminPass;
+      showToast("Yangi sex yaratildi");
     }
 
     function performLogin() {
-      const loginVal = document.getElementById("loginInput").value.trim().toLowerCase();
-      const passVal = document.getElementById("passInput").value.trim();
+      const wsId = document.getElementById("workshopSelect").value;
+      const login = document.getElementById("loginInput").value.trim().toLowerCase();
+      const pass = document.getElementById("passInput").value.trim();
       const errEl = document.getElementById("loginError");
-      const ws = workshopsCache[FIXED_WORKSHOP_ID];
 
+      const ws = workshopsCache[wsId];
       if (!ws || !ws.users) {
-        errEl.textContent = "Bazaga ulanish kutilmoqda, birozdan keyin urinib ko‘ring.";
-        return;
-      }
-      if (!loginVal || !passVal) {
-        errEl.textContent = "Login va parol/PIN kodni kiriting.";
+        errEl.textContent = "Tanlangan sexda foydalanuvchilar topilmadi.";
         return;
       }
 
-      const found = Object.values(ws.users).find(
-        u => String(u.login || "").toLowerCase() === loginVal && String(u.pass || "") === passVal
+      const matchedUser = Object.values(ws.users).find(
+        (u) =>
+          String(u.login || "").trim().toLowerCase() === login &&
+          String(u.pass ?? u.pin ?? "").trim() === pass
       );
 
-      if (!found) {
-        errEl.textContent = "Login yoki parol/PIN noto‘g‘ri.";
+      if (!matchedUser) {
+        errEl.textContent = "Login yoki parol/PIN noto'g'ri.";
         return;
       }
 
-      const userIsAdmin = isAdminUser(found);
+      const userIsAdmin = isAdminUser(matchedUser);
       if (selectedLoginMode === "rahbar" && !userIsAdmin) {
-        errEl.textContent = "Bu profil chevar profili. «Chevar» tugmasini tanlab kiring.";
+        errEl.textContent = "Bu login chevar profiliga tegishli. Yuqoridan 'Chevar' bo'limini tanlab kiring.";
         return;
       }
       if (selectedLoginMode === "chevar" && userIsAdmin) {
-        errEl.textContent = "Bu profil rahbar profili. «Rahbar (Boshliq)» tugmasini tanlab kiring.";
+        errEl.textContent = "Bu login rahbar profiliga tegishli. Yuqoridan 'Rahbar (Boshliq)' bo'limini tanlab kiring.";
         return;
       }
 
-      currentWorkshopId = FIXED_WORKSHOP_ID;
-      currentUser = { ...found, login: found.login || loginVal };
-      workshopRef = db.ref(`workshops/${FIXED_WORKSHOP_ID}`);
-
       errEl.textContent = "";
+      currentWorkshopId = wsId;
+      currentUser = { ...matchedUser, login: String(matchedUser.login).trim().toLowerCase() };
+
+      document.getElementById("workDateInput").value = new Date().toISOString().slice(0, 10);
       document.getElementById("authView").classList.add("hidden");
       document.getElementById("appView").classList.remove("hidden");
-      document.getElementById("workDateInput").valueAsDate = new Date();
 
-      const adminMode = isAdminUser(currentUser);
-      document.getElementById("adminNavBar").classList.toggle("hidden", !adminMode);
-      document.getElementById("btnExportExcel").classList.toggle("hidden", !adminMode);
-      document.getElementById("btnRenameWorkshop").classList.toggle("hidden", !adminMode);
-      document.getElementById("thActions").classList.toggle("hidden", !adminMode);
-      document.getElementById("rahbarFilterWorker").classList.toggle("hidden", !adminMode);
+      if (workshopRef) workshopRef.off();
+      workshopRef = db.ref(`workshops/${currentWorkshopId}`);
+      workshopRef.on("value", (snap) => {
+        const latestWs = snap.val() || {};
+        workshopsCache[currentWorkshopId] = latestWs;
 
-      const pill = document.getElementById("headerRolePill");
-      pill.textContent = adminMode ? "RAHBAR (BOSHLIK)" : "CHEVAR";
-      pill.className = `role-pill ${adminMode ? "pill-admin" : "pill-chevar"}`;
+        const refreshedUser = Object.values(latestWs.users || {}).find(
+          (u) => String(u.login).toLowerCase() === currentUser.login
+        );
+        if (refreshedUser) {
+          currentUser = { ...refreshedUser, login: String(refreshedUser.login).toLowerCase() };
+        }
 
-      activeSectionId = "secWork";
-      document.querySelectorAll(".app-section").forEach(s => s.classList.add("hidden"));
-      document.getElementById("secWork").classList.remove("hidden");
-      document.querySelectorAll(".nav-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
-
-      renderAll();
-      showToast(`Xush kelibsiz, ${currentUser.name}!`);
+        configureRoleViews();
+        renderAll();
+      });
     }
 
     function logout() {
-      currentUser = null;
-      currentWorkshopId = FIXED_WORKSHOP_ID;
+      if (workshopRef) workshopRef.off();
       workshopRef = null;
+      currentUser = null;
+      currentWorkshopId = null;
       document.getElementById("passInput").value = "";
       document.getElementById("appView").classList.add("hidden");
       document.getElementById("authView").classList.remove("hidden");
     }
 
-    async function renameWorkshopTitle() {
-      if (!isAdminUser(currentUser) || !workshopRef) return;
-      const inputEl = document.getElementById("editWorkshopTitleInput");
-      const currentTitle = (workshopsCache[FIXED_WORKSHOP_ID] && workshopsCache[FIXED_WORKSHOP_ID].title) || "tekstil";
-      const fromInput = inputEl ? inputEl.value.trim() : "";
-      const nextTitle = fromInput && fromInput !== currentTitle
-        ? fromInput
-        : (prompt("Yangi sex nomini kiriting:", currentTitle) || "").trim();
-
-      if (!nextTitle) return;
-      await workshopRef.child("title").set(nextTitle);
-      if (inputEl) inputEl.value = nextTitle;
-      showToast(`Sex nomi «${nextTitle}» ga o‘zgartirildi.`);
-    }
-
-    function switchSection(secId, btnEl) {
-      if (!isAdminUser(currentUser) && secId !== "secWork") return;
-      activeSectionId = secId;
-      document.querySelectorAll(".app-section").forEach(s => s.classList.add("hidden"));
-      document.getElementById(secId).classList.remove("hidden");
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
-    }
-
     function getModelsMap(ws) {
-      return (ws && ws.models) ? ws.models : {};
+      if (ws.models && Object.keys(ws.models).length) return ws.models;
+      if (ws.operations && Object.keys(ws.operations).length) {
+        return {
+          model_default: {
+            name: "Asosiy Model",
+            code: "",
+            incomingQty: 0,
+            operations: ws.operations
+          }
+        };
+      }
+      return {};
     }
 
-    function getModelOperations(modelObj) {
-      if (!modelObj || !modelObj.operations) return {};
-      return modelObj.operations;
+    function getModelIncomingLimit(mObj) {
+      return Number(mObj?.incomingQty ?? mObj?.limit ?? mObj?.totalQty ?? 0) || 0;
     }
 
-    function populateModelSelects(ws) {
+    function getOperationTotalSewn(allLogs, modelId, modelName, opId, opName) {
+      const targetOpKey = String(opName || "").trim().toLowerCase();
+      return allLogs
+        .filter((l) => {
+          if (l.status === "qaytarilgan") return false;
+          const sameModel =
+            (modelId && l.modelId === modelId) ||
+            (!l.modelId && modelName && l.modelName === modelName) ||
+            (modelName && String(l.modelName || "").trim().toLowerCase() === String(modelName).trim().toLowerCase());
+          if (!sameModel) return false;
+          const sameOp =
+            (opId && l.operationId === opId) ||
+            (targetOpKey && String(l.operationName || "").trim().toLowerCase() === targetOpKey);
+          return sameOp;
+        })
+        .reduce((sum, l) => sum + (Number(l.count) || 0), 0);
+    }
+
+    function configureRoleViews() {
+      const ws = workshopsCache[currentWorkshopId] || {};
+      const admin = isAdminUser(currentUser);
       const models = getModelsMap(ws);
-      const modelEntries = Object.entries(models);
 
+      document.getElementById("headerWorkshopTitle").textContent = `${ws.title || currentWorkshopId} — Nafis ERP`;
+
+      const pill = document.getElementById("headerRolePill");
+      pill.textContent = admin ? "BOSHLIQ / ADMIN" : "CHEVAR PROFILI";
+      pill.className = `role-pill ${admin ? "pill-admin" : "pill-chevar"}`;
+
+      document.getElementById("headerUserMeta").textContent = admin
+        ? `Boshliq: ${currentUser.name} (${currentUser.login}) — Modellar, operatsiyalar va chevarlar nazorati`
+        : `Chevar: ${currentUser.name} (${currentUser.login}) — Faqat shaxsiy ishlar va oylik hisobi`;
+
+      document.getElementById("adminNavBar").classList.toggle("hidden", !admin);
+      document.getElementById("btnExportExcel").classList.toggle("hidden", !admin);
+      document.getElementById("thActions").classList.toggle("hidden", !admin);
+      document.getElementById("rahbarFilterWorker").classList.toggle("hidden", !admin);
+      document.getElementById("chevarPositionsCard").classList.toggle("hidden", admin);
+
+      if (!admin) {
+        switchSection("secWork");
+      } else {
+        switchSection(activeSectionId);
+      }
+
+      document.getElementById("workFormTitle").textContent = admin
+        ? "Model va operatsiya bo‘yicha ish kiritish"
+        : "Mening kunlik tikkan ishimni kiritish";
+      document.getElementById("workFormHint").textContent = admin
+        ? "Boshliq kiritgan ish avtomatik tasdiqlanadi"
+        : "Yozilgan ish boshliq tekshiruvidan so‘ng tasdiqlanadi";
+      document.getElementById("logsTableTitle").textContent = admin
+        ? "Barcha chevarlarning kunlik ishlari (Nazorat)"
+        : "Mening shaxsiy ishlarim ro'yxati";
+
+      const allUsers = Object.values(ws.users || {});
+      const chevars = allUsers.filter((u) => !isAdminUser(u));
+
+      const workWorkerSel = document.getElementById("workWorkerSelect");
+      const prevWorkWorker = workWorkerSel.value;
+      workWorkerSel.innerHTML = "";
+      if (admin) {
+        chevars.forEach((u) => {
+          const opt = document.createElement("option");
+          opt.value = u.login;
+          opt.textContent = `${u.name} (${u.login})`;
+          workWorkerSel.appendChild(opt);
+        });
+        if (!chevars.length) {
+          const opt = document.createElement("option");
+          opt.value = currentUser.login;
+          opt.textContent = `${currentUser.name} (${currentUser.login})`;
+          workWorkerSel.appendChild(opt);
+        }
+        workWorkerSel.disabled = false;
+        if (prevWorkWorker && [...workWorkerSel.options].some((o) => o.value === prevWorkWorker)) {
+          workWorkerSel.value = prevWorkWorker;
+        }
+      } else {
+        const opt = document.createElement("option");
+        opt.value = currentUser.login;
+        opt.textContent = `${currentUser.name} (${currentUser.login})`;
+        workWorkerSel.appendChild(opt);
+        workWorkerSel.value = currentUser.login;
+        workWorkerSel.disabled = true;
+      }
+
+      const modelEntries = Object.entries(models);
       const workModelSel = document.getElementById("workModelSelect");
-      const prevWorkModel = workModelSel.value;
+      const prevModel = workModelSel.value;
       workModelSel.innerHTML = "";
 
       const filterModelSel = document.getElementById("filterModel");
-      const prevFilterModel = filterModelSel.value;
-      filterModelSel.innerHTML = `<option value="ALL">Barcha modellar</option>`;
+      const prevFilterModel = filterModelSel.value || "ALL";
+      filterModelSel.innerHTML = '<option value="ALL">Barcha modellar</option>';
 
-      const manageOpSel = document.getElementById("manageOpModelSelect");
-      const prevManageOp = manageOpSel.value;
-      manageOpSel.innerHTML = "";
+      const manageModelSel = document.getElementById("manageOpModelSelect");
+      const prevManageModel = manageModelSel.value;
+      manageModelSel.innerHTML = "";
 
-      if (modelEntries.length === 0) {
-        workModelSel.innerHTML = `<option value="">Avval model yarating</option>`;
-        manageOpSel.innerHTML = `<option value="">Avval model yarating</option>`;
-      } else {
-        modelEntries.forEach(([mId, mObj]) => {
-          const label = mObj.code ? `${mObj.name} (${mObj.code})` : mObj.name;
+      modelEntries.forEach(([mId, mObj]) => {
+        const incQty = getModelIncomingLimit(mObj);
+        const labelText = `${mObj.name || mId}${mObj.code ? ` (${mObj.code})` : ""} — Kirgan: ${incQty.toLocaleString()} dona`;
 
+        const o1 = document.createElement("option");
+        o1.value = mId;
+        o1.textContent = labelText;
+        workModelSel.appendChild(o1);
+
+        const o2 = document.createElement("option");
+        o2.value = mId;
+        o2.textContent = mObj.code ? `${mObj.name} (${mObj.code})` : (mObj.name || mId);
+        filterModelSel.appendChild(o2);
+
+        const o3 = document.createElement("option");
+        o3.value = mId;
+        o3.textContent = labelText;
+        manageModelSel.appendChild(o3);
+      });
+
+      if (prevModel && models[prevModel]) workModelSel.value = prevModel;
+      if ([...filterModelSel.options].some((o) => o.value === prevFilterModel)) {
+        filterModelSel.value = prevFilterModel;
+      }
+      if (prevManageModel && models[prevManageModel]) manageModelSel.value = prevManageModel;
+
+      if (admin) {
+        const filterSel = document.getElementById("rahbarFilterWorker");
+        const adjSel = document.getElementById("adjWorkerSelect");
+        const prevFilter = filterSel.value || "ALL";
+        const prevAdj = adjSel.value;
+
+        filterSel.innerHTML = '<option value="ALL">Barcha chevarlar</option>';
+        adjSel.innerHTML = "";
+
+        chevars.forEach((u) => {
           const o1 = document.createElement("option");
-          o1.value = mId;
-          o1.textContent = label;
-          workModelSel.appendChild(o1);
+          o1.value = u.login;
+          o1.textContent = `${u.name} (${u.login})`;
+          filterSel.appendChild(o1);
 
           const o2 = document.createElement("option");
-          o2.value = mId;
-          o2.textContent = label;
-          filterModelSel.appendChild(o2);
-
-          const o3 = document.createElement("option");
-          o3.value = mId;
-          o3.textContent = label;
-          manageOpSel.appendChild(o3);
+          o2.value = u.login;
+          o2.textContent = `${u.name} (${u.login})`;
+          adjSel.appendChild(o2);
         });
 
-        if (prevWorkModel && models[prevWorkModel]) workModelSel.value = prevWorkModel;
-        if (prevFilterModel && (prevFilterModel === "ALL" || models[prevFilterModel])) {
-          filterModelSel.value = prevFilterModel;
-        }
-        if (prevManageOp && models[prevManageOp]) manageOpSel.value = prevManageOp;
+        if ([...filterSel.options].some((o) => o.value === prevFilter)) filterSel.value = prevFilter;
+        if (prevAdj && [...adjSel.options].some((o) => o.value === prevAdj)) adjSel.value = prevAdj;
       }
 
       handleWorkModelChange();
     }
 
     function handleWorkModelChange() {
-      const ws = workshopsCache[FIXED_WORKSHOP_ID] || {};
+      const ws = workshopsCache[currentWorkshopId] || {};
       const models = getModelsMap(ws);
       const modelId = document.getElementById("workModelSelect").value;
       const opSel = document.getElementById("workOpSelect");
+      const prevOp = opSel.value;
       opSel.innerHTML = "";
 
-      if (!modelId || !models[modelId]) {
-        opSel.innerHTML = `<option value="">Model tanlanmagan</option>`;
-        updatePreviewTotal();
-        return;
-      }
-
-      const ops = getModelOperations(models[modelId]);
-      const opEntries = Object.entries(ops);
-      if (opEntries.length === 0) {
-        opSel.innerHTML = `<option value="">Bu modelda operatsiya yo‘q</option>`;
+      const modelOps = models[modelId]?.operations || {};
+      const entries = Object.entries(modelOps);
+      if (!entries.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Bu modelga operatsiya qo‘shilmagan";
+        opSel.appendChild(opt);
       } else {
-        opEntries.forEach(([opId, opObj]) => {
+        entries.forEach(([opId, op]) => {
           const opt = document.createElement("option");
           opt.value = opId;
-          opt.textContent = `${opObj.name} — ${Number(opObj.rate || 0).toLocaleString()} so'm`;
+          opt.textContent = `${op.name} — ${Number(op.rate || 0).toLocaleString()} so'm`;
           opSel.appendChild(opt);
         });
+        if (prevOp && modelOps[prevOp]) opSel.value = prevOp;
       }
+
+      document.getElementById("workLimitError").textContent = "";
       updatePreviewTotal();
     }
 
     function updatePreviewTotal() {
-      const ws = workshopsCache[FIXED_WORKSHOP_ID] || {};
+      const ws = workshopsCache[currentWorkshopId] || {};
       const models = getModelsMap(ws);
+      const allLogs = Object.values(ws.logs || {});
       const modelId = document.getElementById("workModelSelect").value;
+      const modelObj = models[modelId];
       const opId = document.getElementById("workOpSelect").value;
-      const count = Number(document.getElementById("workCountInput").value || 0);
+      const opObj = modelObj?.operations?.[opId];
+      const rate = Number(opObj?.rate) || 0;
+      const count = Number(document.getElementById("workCountInput").value) || 0;
 
-      let rate = 0;
-      if (modelId && models[modelId] && opId && models[modelId].operations && models[modelId].operations[opId]) {
-        rate = Number(models[modelId].operations[opId].rate || 0);
+      document.getElementById("previewCalc").textContent =
+        `Hisob: ${count.toLocaleString()} × ${rate.toLocaleString()} = ${(count * rate).toLocaleString()} so'm`;
+
+      const quotaEl = document.getElementById("modelQuotaInfo");
+      if (!modelObj) {
+        quotaEl.textContent = "";
+        return;
       }
 
-      const total = count * rate;
-      document.getElementById("previewCalc").textContent =
-        `Hisob: ${count.toLocaleString()} × ${rate.toLocaleString()} = ${total.toLocaleString()} so'm`;
+      const incomingLimit = getModelIncomingLimit(modelObj);
+      if (!opObj) {
+        quotaEl.textContent = `Model tikuvga kirgan soni: ${incomingLimit.toLocaleString()} dona`;
+        return;
+      }
+
+      const alreadySewnOp = getOperationTotalSewn(allLogs, modelId, modelObj.name, opId, opObj.name);
+      const remainingOp = Math.max(0, incomingLimit - alreadySewnOp);
+      quotaEl.textContent =
+        `Tikuvga kirgan: ${incomingLimit.toLocaleString()} dona | "${opObj.name}" pozitsiyada tikilgan: ${alreadySewnOp.toLocaleString()} dona | Qolgan limit: ${remainingOp.toLocaleString()} dona`;
+    }
+
+    async function handleSaveDailyWork() {
+      if (!currentUser || !currentWorkshopId) return;
+      const ws = workshopsCache[currentWorkshopId] || {};
+      const admin = isAdminUser(currentUser);
+      const models = getModelsMap(ws);
+      const allLogs = Object.values(ws.logs || {});
+      const errEl = document.getElementById("workLimitError");
+      errEl.textContent = "";
+
+      const workerLogin = admin
+        ? (document.getElementById("workWorkerSelect").value || currentUser.login)
+        : currentUser.login;
+
+      const workerProfile =
+        Object.values(ws.users || {}).find((u) => String(u.login).toLowerCase() === workerLogin) ||
+        currentUser;
+
+      const modelId = document.getElementById("workModelSelect").value;
+      const modelObj = models[modelId];
+      const opId = document.getElementById("workOpSelect").value;
+      const opObj = modelObj?.operations?.[opId];
+      const count = Number(document.getElementById("workCountInput").value);
+      const date = document.getElementById("workDateInput").value || new Date().toISOString().slice(0, 10);
+
+      if (!modelObj || !opObj || !count || count <= 0) {
+        alert("Model, shu modelga tegishli operatsiya va dona sonini to'g'ri kiriting.");
+        return;
+      }
+
+      const incomingLimit = getModelIncomingLimit(modelObj);
+      const currentOpSewn = getOperationTotalSewn(allLogs, modelId, modelObj.name, opId, opObj.name);
+      const newTotalForOp = currentOpSewn + count;
+
+      if (newTotalForOp > incomingLimit) {
+        const msg = `"${modelObj.name}" modeli tikuvga ${incomingLimit.toLocaleString()} dona kirgan. "${opObj.name}" pozitsiyada hozir ${currentOpSewn.toLocaleString()} dona bor — qo‘shilsa ${newTotalForOp.toLocaleString()} dona bo‘lib, kirgan sondan oshib ketadi! Ish qabul qilinmadi.`;
+        errEl.textContent = msg;
+        alert(msg);
+        return;
+      }
+
+      const rate = Number(opObj.rate) || 0;
+      await db.ref(`workshops/${currentWorkshopId}/logs`).push({
+        workerLogin,
+        workerName: workerProfile.name || workerLogin,
+        modelId,
+        modelName: modelObj.name,
+        operationId: opId,
+        operationName: opObj.name,
+        count,
+        rate,
+        total: count * rate,
+        date,
+        status: admin ? "tasdiqlangan" : "kutilmoqda",
+        createdBy: currentUser.login,
+        createdAt: Date.now()
+      });
+
+      document.getElementById("workCountInput").value = "";
+      errEl.textContent = "";
+      updatePreviewTotal();
+      showToast("Ish muvaffaqiyatli saqlandi");
     }
 
     async function addModel() {
       if (!isAdminUser(currentUser)) return;
       const name = document.getElementById("addModelName").value.trim();
       const code = document.getElementById("addModelCode").value.trim();
-      if (!name) {
-        showToast("Model nomini kiriting.");
-        return;
-      }
-      const newRef = workshopRef.child("models").push();
-      await newRef.set({
+      const incomingQty = Number(document.getElementById("addModelIncomingQty").value);
+
+      if (!name) return alert("Model nomini kiriting.");
+      if (!incomingQty || incomingQty <= 0) return alert("Modelning tikuvga kirgan sonini kiriting.");
+
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "model";
+      const modelId = `${slug}_${Math.floor(100 + Math.random() * 900)}`;
+
+      await db.ref(`workshops/${currentWorkshopId}/models/${modelId}`).set({
         name,
         code,
+        incomingQty,
         operations: {}
       });
+
       document.getElementById("addModelName").value = "";
       document.getElementById("addModelCode").value = "";
-      showToast(`«${name}» modeli yaratildi.`);
+      document.getElementById("addModelIncomingQty").value = "";
+      document.getElementById("manageOpModelSelect").value = modelId;
+      showToast(`"${name}" modeli (${incomingQty.toLocaleString()} dona) qo'shildi`);
+    }
+
+    async function editModelIncomingQty(modelId, modelName, currentQty) {
+      if (!isAdminUser(currentUser)) return;
+      const ws = workshopsCache[currentWorkshopId] || {};
+      const models = getModelsMap(ws);
+      const mObj = models[modelId] || {};
+      const allLogs = Object.values(ws.logs || {});
+
+      const nextVal = prompt(`"${modelName}" modelining tikuvga kirgan soni (dona):`, currentQty || 0);
+      if (nextVal === null) return;
+      const qty = Number(nextVal);
+      if (!qty || qty <= 0) return alert("To'g'ri son kiriting.");
+
+      let maxOpSewn = 0;
+      Object.entries(mObj.operations || {}).forEach(([opId, op]) => {
+        const sewn = getOperationTotalSewn(allLogs, modelId, modelName, opId, op.name);
+        if (sewn > maxOpSewn) maxOpSewn = sewn;
+      });
+      allLogs.forEach((l) => {
+        if (l.status !== "qaytarilgan" && ((l.modelId === modelId) || (!l.modelId && l.modelName === modelName))) {
+          const sewn = getOperationTotalSewn(allLogs, modelId, modelName, l.operationId, l.operationName);
+          if (sewn > maxOpSewn) maxOpSewn = sewn;
+        }
+      });
+
+      if (qty < maxOpSewn) {
+        return alert(`Tikuvga kirgan son (${qty.toLocaleString()}) allaqachon tikilgan pozitsiya sonidan (${maxOpSewn.toLocaleString()}) kam bo'la olmaydi.`);
+      }
+
+      await db.ref(`workshops/${currentWorkshopId}/models/${modelId}/incomingQty`).set(qty);
+      showToast("Modelning tikuvga kirgan soni yangilandi");
     }
 
     async function deleteModel(modelId, modelName) {
       if (!isAdminUser(currentUser)) return;
-      if (!confirm(`«${modelName}» modelini va uning operatsiyalarini o‘chirasizmi?`)) return;
-      await workshopRef.child(`models/${modelId}`).remove();
-      showToast(`«${modelName}» modeli o‘chirildi.`);
+      if (!confirm(`"${modelName}" modelini va uning operatsiyalarini o'chirishni xohlaysizmi?`)) return;
+      await db.ref(`workshops/${currentWorkshopId}/models/${modelId}`).remove();
+      showToast("Model o'chirildi");
     }
 
     async function addOperationToModel() {
       if (!isAdminUser(currentUser)) return;
       const modelId = document.getElementById("manageOpModelSelect").value;
-      const opName = document.getElementById("addModelOpName").value.trim();
+      const name = document.getElementById("addModelOpName").value.trim();
       const rate = Number(document.getElementById("addModelOpRate").value);
 
-      if (!modelId) {
-        showToast("Avval modelni tanlang.");
-        return;
-      }
-      if (!opName || !rate || rate <= 0) {
-        showToast("Operatsiya nomi va to‘g‘ri narxni kiriting.");
-        return;
-      }
+      if (!modelId) return alert("Avval modelni tanlang.");
+      if (!name || !rate || rate <= 0) return alert("Operatsiya nomi va narxini kiriting.");
 
-      await workshopRef.child(`models/${modelId}/operations`).push().set({
-        name: opName,
+      await db.ref(`workshops/${currentWorkshopId}/models/${modelId}/operations`).push({
+        name,
         rate
       });
+
       document.getElementById("addModelOpName").value = "";
       document.getElementById("addModelOpRate").value = "";
-      showToast(`«${opName}» operatsiyasi modelga qo‘shildi.`);
+      showToast(`Operatsiya "${name}" qo'shildi`);
     }
 
-    async function editOperationRate(modelId, opId, opName, oldRate) {
-      if (!isAdminUser(currentUser)) {
-        showToast("Operatsiya narxini faqat rahbar o‘zgartira oladi.");
-        return;
-      }
-      const raw = prompt(`«${opName}» operatsiyasining yangi narxini kiriting (so'm):`, String(oldRate));
-      if (raw === null) return;
-      const nextRate = Number(raw.replace(/\s+/g, ""));
-      if (!Number.isFinite(nextRate) || nextRate <= 0) {
-        showToast("Narx 0 dan katta son bo‘lishi kerak.");
-        return;
-      }
-      await workshopRef.child(`models/${modelId}/operations/${opId}/rate`).set(nextRate);
-      showToast(`«${opName}» narxi ${nextRate.toLocaleString()} so'm qilib yangilandi.`);
-    }
-
-    async function deleteOperationFromModel(modelId, opId, opName) {
+    async function editModelOperationRate(modelId, opId, opName, currentRate) {
       if (!isAdminUser(currentUser)) return;
-      if (!confirm(`«${opName}» operatsiyasini o‘chirasizmi?`)) return;
-      await workshopRef.child(`models/${modelId}/operations/${opId}`).remove();
-      showToast(`«${opName}» operatsiyasi o‘chirildi.`);
+      const nextVal = prompt(`"${opName}" operatsiyasi uchun yangi narx (so'm):`, currentRate);
+      if (nextVal === null) return;
+      const rate = Number(nextVal);
+      if (!rate || rate <= 0) return alert("To'g'ri narx kiriting.");
+      await db.ref(`workshops/${currentWorkshopId}/models/${modelId}/operations/${opId}/rate`).set(rate);
+      showToast("Operatsiya narxi yangilandi");
     }
 
-    async function handleSaveDailyWork() {
-      const ws = workshopsCache[FIXED_WORKSHOP_ID] || {};
-      const models = getModelsMap(ws);
-      const users = ws.users || {};
-
-      const workerLogin = isAdminUser(currentUser)
-        ? document.getElementById("workWorkerSelect").value
-        : currentUser.login;
-      const workerObj = users[workerLogin] || currentUser;
-
-      const modelId = document.getElementById("workModelSelect").value;
-      const opId = document.getElementById("workOpSelect").value;
-      const count = Number(document.getElementById("workCountInput").value);
-      const date = document.getElementById("workDateInput").value || new Date().toISOString().slice(0, 10);
-
-      if (!modelId || !models[modelId]) {
-        showToast("Modelni tanlang.");
-        return;
-      }
-      const modelObj = models[modelId];
-      const opObj = modelObj.operations && modelObj.operations[opId];
-      if (!opObj) {
-        showToast("Shu modelga tegishli operatsiyani tanlang.");
-        return;
-      }
-      if (!count || count <= 0) {
-        showToast("Tikilgan ish sonini kiriting.");
-        return;
-      }
-
-      const rate = Number(opObj.rate || 0);
-      const total = count * rate;
-      const status = isAdminUser(currentUser) ? "tasdiqlangan" : "kutilmoqda";
-
-      await workshopRef.child("logs").push().set({
-        date,
-        workerLogin,
-        workerName: workerObj.name || workerLogin,
-        modelId,
-        modelName: modelObj.name,
-        opId,
-        opName: opObj.name,
-        count,
-        rate,
-        total,
-        status,
-        createdAt: Date.now()
-      });
-
-      document.getElementById("workCountInput").value = "";
-      updatePreviewTotal();
-      showToast("Ish muvaffaqiyatli saqlandi!");
+    async function deleteModelOperation(modelId, opId) {
+      if (!isAdminUser(currentUser)) return;
+      if (!confirm("Ushbu operatsiyani modeldan o'chirishni xohlaysizmi?")) return;
+      await db.ref(`workshops/${currentWorkshopId}/models/${modelId}/operations/${opId}`).remove();
+      showToast("Operatsiya o'chirildi");
     }
 
     async function setLogStatus(logId, status) {
       if (!isAdminUser(currentUser)) return;
-      await workshopRef.child(`logs/${logId}/status`).set(status);
-      showToast(`Holat: ${status}`);
+      await db.ref(`workshops/${currentWorkshopId}/logs/${logId}`).update({
+        status,
+        reviewedBy: currentUser.login,
+        reviewedAt: Date.now()
+      });
+      showToast(status === "tasdiqlangan" ? "Ish tasdiqlandi" : "Ish qaytarildi");
     }
 
     async function deleteLog(logId) {
       if (!isAdminUser(currentUser)) return;
-      if (!confirm("Ushbu ish yozuvini o‘chirasizmi?")) return;
-      await workshopRef.child(`logs/${logId}`).remove();
-      showToast("Ish yozuvi o‘chirildi.");
-    }
-
-    async function addAdjustment() {
-      if (!isAdminUser(currentUser)) return;
-      const workerLogin = document.getElementById("adjWorkerSelect").value;
-      const type = document.getElementById("adjTypeSelect").value;
-      const amount = Number(document.getElementById("adjAmountInput").value);
-      const users = (workshopsCache[FIXED_WORKSHOP_ID] && workshopsCache[FIXED_WORKSHOP_ID].users) || {};
-
-      if (!workerLogin || !amount || amount <= 0) {
-        showToast("Chevar va to‘g‘ri summani kiriting.");
-        return;
-      }
-
-      await workshopRef.child("adjustments").push().set({
-        workerLogin,
-        workerName: (users[workerLogin] && users[workerLogin].name) || workerLogin,
-        type,
-        amount,
-        createdAt: Date.now()
-      });
-
-      document.getElementById("adjAmountInput").value = "";
-      showToast("Hisobga kiritildi.");
-    }
-
-    async function removeAdjustment(adjId, labelText) {
-      if (!isAdminUser(currentUser)) {
-        showToast("Avansni faqat rahbar olib tashlay oladi.");
-        return;
-      }
-      if (!confirm(`«${labelText}» yozuvini olib tashlaysizmi?`)) return;
-      await workshopRef.child(`adjustments/${adjId}`).remove();
-      showToast("Yozuv olib tashlandi.");
+      if (!confirm("Ushbu ish yozuvini o'chirishni tasdiqlaysizmi?")) return;
+      await db.ref(`workshops/${currentWorkshopId}/logs/${logId}`).remove();
+      showToast("Yozuv o'chirildi");
     }
 
     async function addWorker() {
@@ -1258,440 +1402,536 @@
       const name = document.getElementById("addWorkerName").value.trim();
       const login = document.getElementById("addWorkerLogin").value.trim().toLowerCase();
       const pass = document.getElementById("addWorkerPass").value.trim();
+      if (!name || !login || !pass) return alert("Chevar ismi, logini va parol/PIN'ini kiriting.");
 
-      if (!name || !login || !pass) {
-        showToast("Ism, login va parol/PIN ni to‘liq kiriting.");
-        return;
-      }
-      if (login === "admin" || login === "rahbar") {
-        showToast("Bu login boshliq uchun ajratilgan.");
-        return;
-      }
-
-      await workshopRef.child(`users/${login}`).set({
+      await db.ref(`workshops/${currentWorkshopId}/users/${login}`).set({
         name,
         login,
-        pass: String(pass),
+        pass,
         role: "chevar"
       });
-
       document.getElementById("addWorkerName").value = "";
       document.getElementById("addWorkerLogin").value = "";
       document.getElementById("addWorkerPass").value = "";
-      showToast(`«${name}» chevar profili yaratildi.`);
+      showToast(`Chevar "${name}" yaratildi`);
     }
 
-    async function deleteWorker(login, name) {
+    async function resetWorkerPass(login, currentPass) {
       if (!isAdminUser(currentUser)) return;
-      if (!confirm(`«${name}» profilini o‘chirasizmi?`)) return;
-      await workshopRef.child(`users/${login}`).remove();
-      showToast(`«${name}» o‘chirildi.`);
+      const nextPass = prompt(`"${login}" uchun yangi parol yoki PIN kiriting:`, currentPass || "");
+      if (nextPass === null) return;
+      const clean = nextPass.trim();
+      if (!clean) return alert("Parol bo'sh bo'lmasligi kerak.");
+      await db.ref(`workshops/${currentWorkshopId}/users/${login}/pass`).set(clean);
+      showToast("Parol/PIN yangilandi");
     }
 
-    function renderAll() {
-      const ws = workshopsCache[FIXED_WORKSHOP_ID];
-      if (!ws || !currentUser) return;
-
-      const adminMode = isAdminUser(currentUser);
-      const wsTitle = ws.title || "tekstil";
-      document.getElementById("headerWorkshopTitle").textContent = wsTitle;
-      document.getElementById("headerUserMeta").textContent =
-        `Foydalanuvchi: ${currentUser.name} (${currentUser.login})`;
-
-      const editTitleInput = document.getElementById("editWorkshopTitleInput");
-      if (editTitleInput && document.activeElement !== editTitleInput) {
-        editTitleInput.value = wsTitle;
-      }
-
-      const users = ws.users || {};
-      const chevarEntries = Object.entries(users).filter(([, u]) => !isAdminUser(u));
-
-      const workWorkerSel = document.getElementById("workWorkerSelect");
-      const rahbarFilterWorkerSel = document.getElementById("rahbarFilterWorker");
-      const adjWorkerSel = document.getElementById("adjWorkerSelect");
-
-      if (adminMode) {
-        workWorkerSel.disabled = false;
-        const prevW = workWorkerSel.value;
-        workWorkerSel.innerHTML = "";
-        rahbarFilterWorkerSel.innerHTML = `<option value="ALL">Barcha chevarlar</option>`;
-        adjWorkerSel.innerHTML = "";
-
-        chevarEntries.forEach(([uKey, uObj]) => {
-          const loginVal = uObj.login || uKey;
-          const o1 = document.createElement("option");
-          o1.value = loginVal;
-          o1.textContent = `${uObj.name} (${loginVal})`;
-          workWorkerSel.appendChild(o1);
-
-          const o2 = document.createElement("option");
-          o2.value = loginVal;
-          o2.textContent = uObj.name;
-          rahbarFilterWorkerSel.appendChild(o2);
-
-          const o3 = document.createElement("option");
-          o3.value = loginVal;
-          o3.textContent = uObj.name;
-          adjWorkerSel.appendChild(o3);
-        });
-        if (prevW && users[prevW]) workWorkerSel.value = prevW;
-        document.getElementById("workFormHint").textContent =
-          "Boshliq istalgan chevar nomidan ish kirita oladi (darhol tasdiqlanadi).";
-      } else {
-        workWorkerSel.innerHTML = `<option value="${escapeHtml(currentUser.login)}">${escapeHtml(currentUser.name)} (Shaxsiy)</option>`;
-        workWorkerSel.disabled = true;
-        document.getElementById("workFormHint").textContent =
-          "Siz kiritgan ish boshliq tasdig‘idan so‘ng yakuniy hisobga qo‘shiladi.";
-      }
-
-      populateModelSelects(ws);
-
-      const allLogsObj = ws.logs || {};
-      const allLogs = Object.entries(allLogsObj).map(([id, item]) => ({ id, ...item }));
-      const visibleBaseLogs = adminMode
-        ? allLogs
-        : allLogs.filter(l => String(l.workerLogin || "").toLowerCase() === String(currentUser.login || "").toLowerCase());
-
-      renderModelSheets(ws, visibleBaseLogs);
-
-      const fModel = document.getElementById("filterModel").value;
-      const fWorker = adminMode ? document.getElementById("rahbarFilterWorker").value : "ALL";
-      const fStatus = document.getElementById("filterStatus").value;
-
-      const filteredLogs = visibleBaseLogs
-        .filter(l => fModel === "ALL" || l.modelId === fModel)
-        .filter(l => fWorker === "ALL" || l.workerLogin === fWorker)
-        .filter(l => fStatus === "ALL" || (l.status || "kutilmoqda") === fStatus)
-        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-      const logsBody = document.getElementById("logsTableBody");
-      logsBody.innerHTML = "";
-      if (filteredLogs.length === 0) {
-        logsBody.innerHTML = `<tr><td colspan="${adminMode ? 9 : 8}" style="text-align:center;color:var(--muted);">Hozircha ish yozuvlari yo‘q.</td></tr>`;
-      } else {
-        filteredLogs.forEach(l => {
-          const st = l.status || "kutilmoqda";
-          const badgeClass = st === "tasdiqlangan" ? "badge-ok" : (st === "qaytarilgan" ? "badge-rej" : "badge-wait");
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td>${escapeHtml(l.date || "")}</td>
-            <td><strong>${escapeHtml(l.workerName || l.workerLogin || "")}</strong></td>
-            <td><span class="model-tag">${escapeHtml(l.modelName || "")}</span></td>
-            <td>${escapeHtml(l.opName || "")}</td>
-            <td><strong>${Number(l.count || 0).toLocaleString()}</strong></td>
-            <td>${Number(l.rate || 0).toLocaleString()}</td>
-            <td><strong>${Number(l.total || 0).toLocaleString()}</strong></td>
-            <td><span class="badge ${badgeClass}">${escapeHtml(st)}</span></td>
-            ${adminMode ? `
-              <td>
-                <div class="action-group">
-                  <button class="btn btn-xs btn-success" onclick="setLogStatus('${l.id}', 'tasdiqlangan')">Tasdiq</button>
-                  <button class="btn btn-xs btn-secondary" onclick="setLogStatus('${l.id}', 'qaytarilgan')">Qaytar</button>
-                  <button class="btn btn-xs btn-danger" onclick="deleteLog('${l.id}')">O‘chir</button>
-                </div>
-              </td>
-            ` : ""}
-          `;
-          logsBody.appendChild(tr);
-        });
-      }
-
-      const validLogsForStats = visibleBaseLogs.filter(l => (l.status || "kutilmoqda") !== "qaytarilgan");
-      const totalCount = validLogsForStats.reduce((sum, l) => sum + Number(l.count || 0), 0);
-      const totalEarned = validLogsForStats.reduce((sum, l) => sum + Number(l.total || 0), 0);
-
-      const allAdjObj = ws.adjustments || {};
-      const allAdj = Object.entries(allAdjObj).map(([id, a]) => ({ id, ...a }));
-      const relevantAdj = adminMode
-        ? allAdj
-        : allAdj.filter(a => String(a.workerLogin || "").toLowerCase() === String(currentUser.login || "").toLowerCase());
-
-      const sumAvans = relevantAdj.filter(a => a.type === "avans").reduce((s, a) => s + Number(a.amount || 0), 0);
-      const sumBonus = relevantAdj.filter(a => a.type === "bonus").reduce((s, a) => s + Number(a.amount || 0), 0);
-      const sumJarima = relevantAdj.filter(a => a.type === "jarima").reduce((s, a) => s + Number(a.amount || 0), 0);
-      const netPay = totalEarned + sumBonus - sumAvans - sumJarima;
-
-      document.getElementById("statCount").textContent = `${totalCount.toLocaleString()} dona`;
-      document.getElementById("statEarned").textContent = `${totalEarned.toLocaleString()} so'm`;
-      document.getElementById("statAdjSummary").textContent =
-        `${sumAvans.toLocaleString()} / ${sumBonus.toLocaleString()} / ${sumJarima.toLocaleString()}`;
-      document.getElementById("statNet").textContent = `${netPay.toLocaleString()} so'm`;
-
-      if (adminMode) {
-        renderModelsCatalog(ws);
-        renderAdjustmentsTable(allAdj);
-        renderPayrollTable(chevarEntries, allLogs, allAdj);
-        renderWorkersTable(chevarEntries);
-      }
+    async function deleteWorker(login) {
+      if (!isAdminUser(currentUser)) return;
+      if (login === currentUser.login) return alert("O'z profilingizni o'chira olmaysiz.");
+      if (!confirm(`"${login}" chevar profilini o'chirishni xohlaysizmi?`)) return;
+      await db.ref(`workshops/${currentWorkshopId}/users/${login}`).remove();
+      showToast("Chevar profili o'chirildi");
     }
 
-    function renderModelSheets(ws, logs) {
-      const container = document.getElementById("modelSheetsContainer");
-      const models = getModelsMap(ws);
-      const modelEntries = Object.entries(models);
-      container.innerHTML = "";
+    async function addAdjustment() {
+      if (!isAdminUser(currentUser)) return;
+      const workerLogin = document.getElementById("adjWorkerSelect").value;
+      const type = document.getElementById("adjTypeSelect").value;
+      const amount = Number(document.getElementById("adjAmountInput").value);
+      if (!workerLogin || !amount || amount <= 0) return alert("Chevar va summani kiriting.");
 
-      if (modelEntries.length === 0) {
-        container.innerHTML = `<p class="info-note">Hozircha model yaratilmagan.</p>`;
+      await db.ref(`workshops/${currentWorkshopId}/adjustments`).push({
+        workerLogin,
+        type,
+        amount,
+        date: new Date().toISOString().slice(0, 10),
+        by: currentUser.login
+      });
+      document.getElementById("adjAmountInput").value = "";
+      showToast("Hisob-kitobga kiritildi");
+    }
+
+    function renderChevarPositionsSummary(allLogs, modelFilter, statusFilter) {
+      const container = document.getElementById("chevarPositionsContainer");
+      if (!container || !currentUser || isAdminUser(currentUser)) return;
+
+      const myKey = String(currentUser.login || "").toLowerCase();
+      const myLogs = allLogs.filter((l) => {
+        const sameWorker = String(l.workerLogin || "").toLowerCase() === myKey;
+        const matchModel = modelFilter === "ALL" || l.modelId === modelFilter || l.modelName === modelFilter;
+        const matchStatus = statusFilter === "ALL" || (l.status || "kutilmoqda") === statusFilter;
+        return sameWorker && matchModel && matchStatus && l.status !== "qaytarilgan";
+      });
+
+      if (!myLogs.length) {
+        container.innerHTML = `<div class="info-note">Hozircha tikilgan pozitsiyalar yo'q.</div>`;
         return;
       }
 
-      const activeLogs = logs.filter(l => (l.status || "kutilmoqda") !== "qaytarilgan");
+      const grouped = {};
+      myLogs.forEach((l) => {
+        const mName = l.modelName || "Model";
+        const opName = l.operationName || "Operatsiya";
+        const key = `${mName.trim().toLowerCase()}__${opName.trim().toLowerCase()}`;
+        if (!grouped[key]) {
+          grouped[key] = {
+            modelName: mName,
+            opName: opName,
+            count: 0,
+            total: 0
+          };
+        }
+        grouped[key].count += Number(l.count) || 0;
+        grouped[key].total += Number(l.total) || 0;
+      });
 
-      modelEntries.forEach(([mId, mObj]) => {
-        const opsMap = getModelOperations(mObj);
-        const opEntries = Object.entries(opsMap);
-        const mLogs = activeLogs.filter(l => l.modelId === mId);
+      container.innerHTML = Object.values(grouped)
+        .map(
+          (item) => `
+          <div class="pos-summary-item">
+            <span class="model-tag" style="margin-bottom:6px;">${escapeHtml(item.modelName)}</span>
+            <strong>Pozitsiya: ${escapeHtml(item.opName)}</strong>
+            <div class="pos-qty">${Number(item.count).toLocaleString()} dona</div>
+            <div class="info-note" style="margin-top:3px;">Jami: ${Number(item.total).toLocaleString()} so'm</div>
+          </div>
+        `
+        )
+        .join("");
+    }
 
-        const workerMap = new Map();
-        mLogs.forEach(l => {
-          const wKey = l.workerLogin || l.workerName || "chevar";
-          if (!workerMap.has(wKey)) {
-            workerMap.set(wKey, {
-              name: l.workerName || wKey,
-              opCounts: {}
+    function renderModelSheets(ws, models, allLogs, workerFilter, modelFilter, admin) {
+      const container = document.getElementById("modelSheetsContainer");
+      const activeLogs = allLogs.filter((l) => {
+        const matchWorker = admin
+          ? (workerFilter === "ALL" || String(l.workerLogin).toLowerCase() === workerFilter)
+          : String(l.workerLogin).toLowerCase() === currentUser.login;
+        return matchWorker && l.status !== "qaytarilgan";
+      });
+
+      const modelKeys = Object.keys(models);
+      activeLogs.forEach((l) => {
+        const key = l.modelId || l.modelName || "boshqa_model";
+        if (!modelKeys.includes(key)) modelKeys.push(key);
+      });
+
+      const filteredModelKeys = modelFilter === "ALL"
+        ? modelKeys
+        : modelKeys.filter((k) => k === modelFilter || (models[k] && models[k].name === (models[modelFilter]?.name)));
+
+      if (!filteredModelKeys.length) {
+        container.innerHTML = `<div class="info-note" style="text-align:center; padding:16px;">Hozircha modellar yoki tikilgan ishlar yo'q</div>`;
+        return 0;
+      }
+
+      const chevars = Object.values(ws.users || {}).filter((u) => !isAdminUser(u));
+      let allModelsSewnTotal = 0;
+
+      container.innerHTML = filteredModelKeys.map((mKey) => {
+        const mObj = models[mKey] || {};
+        const mName = mObj.name || mKey;
+        const incQty = getModelIncomingLimit(mObj);
+        const mLogs = activeLogs.filter(
+          (l) => (l.modelId === mKey) || (!l.modelId && l.modelName === mName)
+        );
+
+        const opColumns = [];
+        const seenOpKeys = new Set();
+
+        Object.entries(mObj.operations || {}).forEach(([opId, op]) => {
+          const opName = op.name || opId;
+          const colKey = opName.trim().toLowerCase();
+          if (!seenOpKeys.has(colKey)) {
+            seenOpKeys.add(colKey);
+            opColumns.push({
+              key: colKey,
+              name: opName,
+              rate: Number(op.rate) || 0
             });
           }
-          const rec = workerMap.get(wKey);
-          const opKey = l.opId || l.opName;
-          rec.opCounts[opKey] = (rec.opCounts[opKey] || 0) + Number(l.count || 0);
+        });
+
+        mLogs.forEach((l) => {
+          const opName = l.operationName || "Operatsiya";
+          const colKey = opName.trim().toLowerCase();
+          if (!seenOpKeys.has(colKey)) {
+            seenOpKeys.add(colKey);
+            opColumns.push({
+              key: colKey,
+              name: opName,
+              rate: Number(l.rate) || 0
+            });
+          }
+        });
+
+        const workerRowsMeta = [];
+        const seenWorkers = new Set();
+
+        if (admin) {
+          const sourceUsers = workerFilter === "ALL"
+            ? chevars
+            : chevars.filter((u) => String(u.login).toLowerCase() === workerFilter);
+
+          sourceUsers.forEach((u) => {
+            const wKey = String(u.login).toLowerCase();
+            if (!seenWorkers.has(wKey)) {
+              seenWorkers.add(wKey);
+              workerRowsMeta.push({ login: wKey, name: u.name || u.login, roleLabel: "Швейка" });
+            }
+          });
+        } else {
+          const wKey = String(currentUser.login).toLowerCase();
+          seenWorkers.add(wKey);
+          workerRowsMeta.push({ login: wKey, name: currentUser.name || currentUser.login, roleLabel: "Швейка" });
+        }
+
+        mLogs.forEach((l) => {
+          const wKey = String(l.workerLogin || "").toLowerCase();
+          if (!wKey) return;
+          if (!admin && wKey !== String(currentUser.login).toLowerCase()) return;
+          if (admin && workerFilter !== "ALL" && wKey !== workerFilter) return;
+          if (!seenWorkers.has(wKey)) {
+            seenWorkers.add(wKey);
+            workerRowsMeta.push({ login: wKey, name: l.workerName || l.workerLogin, roleLabel: "Швейка" });
+          }
         });
 
         const colTotals = {};
-        opEntries.forEach(([opId]) => { colTotals[opId] = 0; });
-        let grandTotal = 0;
+        opColumns.forEach((c) => { colTotals[c.key] = 0; });
+        let grandModelCount = 0;
+        let rateRowSum = 0;
 
-        let workerRowsHtml = "";
-        if (workerMap.size === 0) {
-          workerRowsHtml = `
+        const bodyRowsHtml = workerRowsMeta.map((w) => {
+          let rowSum = 0;
+          const cellsHtml = opColumns.map((c) => {
+            const cnt = mLogs
+              .filter(
+                (l) =>
+                  String(l.workerLogin || "").toLowerCase() === w.login &&
+                  String(l.operationName || "").trim().toLowerCase() === c.key
+              )
+              .reduce((s, l) => s + (Number(l.count) || 0), 0);
+            colTotals[c.key] += cnt;
+            rowSum += cnt;
+            grandModelCount += cnt;
+            return `<td>${cnt ? cnt.toLocaleString() : 0}</td>`;
+          }).join("");
+
+          return `
             <tr>
-              <td class="excel-worker-name">—</td>
-              <td class="excel-worker-role">Chevar</td>
-              ${opEntries.map(() => `<td>0</td>`).join("")}
-              <td class="excel-total-col">0</td>
+              <td class="excel-worker-name">${escapeHtml(w.name)}</td>
+              <td class="excel-worker-role">${escapeHtml(w.roleLabel)}</td>
+              ${cellsHtml}
+              <td class="excel-total-col">${rowSum.toLocaleString()}</td>
             </tr>
           `;
-        } else {
-          workerMap.forEach(wRec => {
-            let rowSum = 0;
-            const cells = opEntries.map(([opId, opObj]) => {
-              const val = Number(wRec.opCounts[opId] || wRec.opCounts[opObj.name] || 0);
-              rowSum += val;
-              colTotals[opId] = (colTotals[opId] || 0) + val;
-              return `<td>${val ? val.toLocaleString() : "0"}</td>`;
-            }).join("");
-            grandTotal += rowSum;
+        }).join("");
 
-            workerRowsHtml += `
-              <tr>
-                <td class="excel-worker-name">${escapeHtml(wRec.name)}</td>
-                <td class="excel-worker-role">Chevar</td>
-                ${cells}
-                <td class="excel-total-col">${rowSum.toLocaleString()}</td>
-              </tr>
-            `;
-          });
+        allModelsSewnTotal += grandModelCount;
+
+        const opHeaderCells = opColumns.map((c) => `<th>${escapeHtml(c.name)}</th>`).join("");
+        const opRateCells = opColumns.map((c) => {
+          const r = Number(c.rate) || 0;
+          rateRowSum += r;
+          return `<td>${r.toLocaleString()}</td>`;
+        }).join("");
+        const bottomOpTotalCells = opColumns.map((c) => `<td>${(colTotals[c.key] || 0).toLocaleString()}</td>`).join("");
+
+        return `
+          <div class="excel-model-block">
+            <table class="excel-sheet-table">
+              <thead>
+                <tr>
+                  <th colspan="${2 + opColumns.length + 1}" class="excel-model-banner">
+                    ${escapeHtml(mName)}${mObj.code ? ` (${escapeHtml(mObj.code)})` : ""} — Tikuvga kirgan: ${incQty.toLocaleString()} dona
+                  </th>
+                </tr>
+                <tr class="excel-head-row">
+                  <th class="left-align meta-col">Ф.И.Ш</th>
+                  <th class="meta-col">иш жойи</th>
+                  ${opHeaderCells || "<th>Операция</th>"}
+                  <th class="total-col-head">итого</th>
+                </tr>
+                <tr class="excel-rate-row">
+                  <td class="left-align meta-rate-cell" colspan="2">Narxi (so'm)</td>
+                  ${opRateCells || "<td>0</td>"}
+                  <td class="meta-rate-cell">${rateRowSum.toLocaleString()}</td>
+                </tr>
+              </thead>
+              <tbody>
+                ${bodyRowsHtml || `<tr><td colspan="${2 + opColumns.length + 1}" style="padding:12px; color:#64748b;">Ma'lumot yo'q</td></tr>`}
+              </tbody>
+              <tfoot>
+                <tr class="excel-bottom-total">
+                  <td colspan="2" class="excel-bottom-label">жами тикилган ишлар</td>
+                  ${bottomOpTotalCells || "<td>0</td>"}
+                  <td>${grandModelCount.toLocaleString()}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        `;
+      }).join("");
+
+      return allModelsSewnTotal;
+    }
+
+    function renderAll() {
+      if (!currentUser || !currentWorkshopId) return;
+      const ws = workshopsCache[currentWorkshopId] || {};
+      const admin = isAdminUser(currentUser);
+      const models = getModelsMap(ws);
+
+      const allLogs = Object.entries(ws.logs || {}).map(([id, item]) => ({ id, ...item }));
+      const allAdjs = Object.values(ws.adjustments || {});
+      const workerFilter = admin ? (document.getElementById("rahbarFilterWorker").value || "ALL") : currentUser.login;
+      const modelFilter = document.getElementById("filterModel").value || "ALL";
+      const statusFilter = document.getElementById("filterStatus").value || "ALL";
+
+      updatePreviewTotal();
+      if (!admin) {
+        renderChevarPositionsSummary(allLogs, modelFilter, statusFilter);
+      }
+
+      const totalModelSewnCount = renderModelSheets(ws, models, allLogs, workerFilter, modelFilter, admin);
+
+      const visibleLogs = allLogs
+        .filter((l) => {
+          const matchWorker = admin
+            ? (workerFilter === "ALL" || String(l.workerLogin).toLowerCase() === workerFilter)
+            : String(l.workerLogin).toLowerCase() === currentUser.login;
+          const matchModel = modelFilter === "ALL" || l.modelId === modelFilter || l.modelName === (models[modelFilter]?.name);
+          const matchStatus = statusFilter === "ALL" || (l.status || "kutilmoqda") === statusFilter;
+          return matchWorker && matchModel && matchStatus;
+        })
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const tbody = document.getElementById("logsTableBody");
+      tbody.innerHTML = "";
+
+      if (!visibleLogs.length) {
+        tbody.innerHTML = `<tr><td colspan="${admin ? 9 : 8}" style="text-align:center; color:#64748b; padding:18px;">Hozircha yozuvlar yo'q</td></tr>`;
+      } else {
+        visibleLogs.forEach((l) => {
+          const st = l.status || "kutilmoqda";
+          const cls = st === "tasdiqlangan" ? "badge-ok" : st === "qaytarilgan" ? "badge-rej" : "badge-wait";
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${escapeHtml(l.date)}</td>
+            <td><strong>${escapeHtml(l.workerName || l.workerLogin)}</strong></td>
+            <td><span class="model-tag">${escapeHtml(l.modelName || "Model")}</span></td>
+            <td>${escapeHtml(l.operationName)}</td>
+            <td>${Number(l.count || 0).toLocaleString()}</td>
+            <td>${Number(l.rate || 0).toLocaleString()}</td>
+            <td><strong>${Number(l.total || 0).toLocaleString()}</strong></td>
+            <td><span class="badge ${cls}">${escapeHtml(st)}</span></td>
+            ${admin ? `
+              <td>
+                <div class="action-group">
+                  <button class="btn btn-xs btn-success" title="Tasdiqlash" onclick="setLogStatus('${l.id}','tasdiqlangan')">✓</button>
+                  <button class="btn btn-xs btn-secondary" title="Qaytarish" onclick="setLogStatus('${l.id}','qaytarilgan')">✕</button>
+                  <button class="btn btn-xs btn-danger" onclick="deleteLog('${l.id}')">O'chirish</button>
+                </div>
+              </td>` : ""}
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      const calcLogs = allLogs.filter((l) => {
+        const matchWorker = admin
+          ? (workerFilter === "ALL" || String(l.workerLogin).toLowerCase() === workerFilter)
+          : String(l.workerLogin).toLowerCase() === currentUser.login;
+        const matchModel = modelFilter === "ALL" || l.modelId === modelFilter || l.modelName === (models[modelFilter]?.name);
+        return matchWorker && matchModel && l.status !== "qaytarilgan";
+      });
+
+      const totalEarned = calcLogs.reduce((s, l) => s + (Number(l.total) || 0), 0);
+
+      const calcAdjs = allAdjs.filter((a) =>
+        admin
+          ? (workerFilter === "ALL" || String(a.workerLogin).toLowerCase() === workerFilter)
+          : String(a.workerLogin).toLowerCase() === currentUser.login
+      );
+
+      const avans = calcAdjs.filter((a) => a.type === "avans").reduce((s, a) => s + (Number(a.amount) || 0), 0);
+      const bonus = calcAdjs.filter((a) => a.type === "bonus").reduce((s, a) => s + (Number(a.amount) || 0), 0);
+      const jarima = calcAdjs.filter((a) => a.type === "jarima").reduce((s, a) => s + (Number(a.amount) || 0), 0);
+      const netPay = totalEarned + bonus - avans - jarima;
+
+      document.getElementById("statCount").textContent = `${Number(totalModelSewnCount || 0).toLocaleString()} dona`;
+      document.getElementById("statEarned").textContent = `${totalEarned.toLocaleString()} so'm`;
+      document.getElementById("statAdjSummary").textContent =
+        `${avans.toLocaleString()} / ${bonus.toLocaleString()} / ${jarima.toLocaleString()}`;
+      document.getElementById("statNet").textContent = `${netPay.toLocaleString()} so'm`;
+
+      if (admin) {
+        const catalogEl = document.getElementById("modelsCatalogContainer");
+        const mEntries = Object.entries(models);
+        if (!mEntries.length) {
+          catalogEl.innerHTML = `<div class="info-note">Hozircha modellar yaratilmagan. Yuqoridagi formadan yangi model yarating.</div>`;
+        } else {
+          catalogEl.innerHTML = mEntries
+            .map(([mId, mObj]) => {
+              const incQty = getModelIncomingLimit(mObj);
+              const opsList = Object.entries(mObj.operations || {});
+              const opsMarkup = opsList.length
+                ? opsList
+                    .map(
+                      ([opId, op]) => {
+                        const opSewn = getOperationTotalSewn(allLogs, mId, mObj.name, opId, op.name);
+                        return `
+                        <span class="op-chip">
+                          <strong>${escapeHtml(op.name)}</strong> — ${Number(op.rate || 0).toLocaleString()} so'm (${opSewn.toLocaleString()}/${incQty.toLocaleString()})
+                          <button class="btn btn-xs btn-secondary" onclick="editModelOperationRate('${mId}','${opId}','${escapeHtml(op.name)}',${Number(op.rate || 0)})">Narx</button>
+                          <button class="btn btn-xs btn-danger" onclick="deleteModelOperation('${mId}','${opId}')">×</button>
+                        </span>`;
+                      }
+                    )
+                    .join("")
+                : `<span class="info-note">Ushbu modelga hali operatsiya qo‘shilmagan.</span>`;
+
+              return `
+                <div class="model-card-box">
+                  <div class="model-card-head">
+                    <div>
+                      <span class="model-tag">${escapeHtml(mObj.name)}</span>
+                      <span class="limit-tag" style="margin-left:6px;">Tikuvga kirgan: ${incQty.toLocaleString()} dona</span>
+                      ${mObj.code ? `<span class="info-note" style="margin-left:8px;">Artikul: ${escapeHtml(mObj.code)}</span>` : ""}
+                    </div>
+                    <div class="action-group">
+                      <button class="btn btn-xs btn-secondary" onclick="editModelIncomingQty('${mId}','${escapeHtml(mObj.name)}',${incQty})">Kirgan sonini o'zgartirish</button>
+                      <button class="btn btn-xs btn-danger" onclick="deleteModel('${mId}','${escapeHtml(mObj.name)}')">Modelni o'chirish</button>
+                    </div>
+                  </div>
+                  <div>${opsMarkup}</div>
+                </div>
+              `;
+            })
+            .join("");
         }
 
-        const totalColsCount = 2 + opEntries.length + 1;
-        const bannerTitle = mObj.code ? `${mObj.name} (${mObj.code})` : mObj.name;
+        const chevars = Object.values(ws.users || {}).filter((u) => !isAdminUser(u));
+        const pBody = document.getElementById("payrollTableBody");
+        pBody.innerHTML = "";
 
-        const block = document.createElement("div");
-        block.className = "excel-model-block";
-        block.innerHTML = `
-          <table class="excel-sheet-table">
-            <thead>
-              <tr>
-                <th colspan="${totalColsCount}" class="excel-model-banner">${escapeHtml(bannerTitle)}</th>
-              </tr>
-              <tr class="excel-head-row">
-                <th class="meta-col">Chevar</th>
-                <th class="meta-col">Lavozim</th>
-                ${opEntries.map(([, opObj]) => `<th>${escapeHtml(opObj.name)}</th>`).join("")}
-                <th class="total-col-head">Jami</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="excel-rate-row">
-                <td class="meta-rate-cell">Narxi (so'm)</td>
-                <td class="meta-rate-cell">1 dona</td>
-                ${opEntries.map(([, opObj]) => `<td>${Number(opObj.rate || 0).toLocaleString()}</td>`).join("")}
-                <td class="excel-total-col">—</td>
-              </tr>
-              ${workerRowsHtml}
-              <tr class="excel-bottom-total">
-                <td colspan="2" class="excel-bottom-label">жами тикилган ишлар</td>
-                ${opEntries.map(([opId]) => `<td>${Number(colTotals[opId] || 0).toLocaleString()}</td>`).join("")}
-                <td>${grandTotal.toLocaleString()}</td>
-              </tr>
-            </tbody>
-          </table>
-        `;
-        container.appendChild(block);
-      });
-    }
+        chevars.forEach((u) => {
+          const uLogin = String(u.login).toLowerCase();
+          const uLogs = allLogs.filter((l) => String(l.workerLogin).toLowerCase() === uLogin && l.status !== "qaytarilgan");
+          const uCount = uLogs.reduce((s, l) => s + (Number(l.count) || 0), 0);
+          const uEarned = uLogs.reduce((s, l) => s + (Number(l.total) || 0), 0);
 
-    function renderModelsCatalog(ws) {
-      const container = document.getElementById("modelsCatalogContainer");
-      const models = getModelsMap(ws);
-      const entries = Object.entries(models);
-      container.innerHTML = "";
+          const uModels = [...new Set(uLogs.map((l) => l.modelName).filter(Boolean))];
+          const uModelsHtml = uModels.length
+            ? uModels.map((mn) => `<span class="model-tag" style="margin:2px;">${escapeHtml(mn)}</span>`).join("")
+            : "<span style='color:var(--muted);'>—</span>";
 
-      if (entries.length === 0) {
-        container.innerHTML = `<p class="info-note">Hozircha model yo‘q.</p>`;
-        return;
+          const uAdjs = allAdjs.filter((a) => String(a.workerLogin).toLowerCase() === uLogin);
+          const uAvans = uAdjs.filter((a) => a.type === "avans").reduce((s, a) => s + (Number(a.amount) || 0), 0);
+          const uBonus = uAdjs.filter((a) => a.type === "bonus").reduce((s, a) => s + (Number(a.amount) || 0), 0);
+          const uJarima = uAdjs.filter((a) => a.type === "jarima").reduce((s, a) => s + (Number(a.amount) || 0), 0);
+          const uNet = uEarned + uBonus - uAvans - uJarima;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(u.name)}</strong><br><span style="font-size:11px; color:var(--muted);">${escapeHtml(u.login)}</span></td>
+            <td>${uModelsHtml}</td>
+            <td>${uCount.toLocaleString()}</td>
+            <td>${uEarned.toLocaleString()} so'm</td>
+            <td>${uAvans.toLocaleString()}</td>
+            <td>${uBonus.toLocaleString()}</td>
+            <td>${uJarima.toLocaleString()}</td>
+            <td><strong>${uNet.toLocaleString()} so'm</strong></td>
+          `;
+          pBody.appendChild(tr);
+        });
+
+        const wBody = document.getElementById("workersTableBody");
+        wBody.innerHTML = "";
+        chevars.forEach((u) => {
+          const passVal = String(u.pass ?? u.pin ?? "");
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(u.name)}</strong></td>
+            <td>${escapeHtml(u.login)}</td>
+            <td><code>${escapeHtml(passVal)}</code></td>
+            <td>
+              <div class="action-group">
+                <button class="btn btn-xs btn-secondary" onclick="resetWorkerPass('${escapeHtml(u.login)}','${escapeHtml(passVal)}')">Parol/PIN</button>
+                <button class="btn btn-xs btn-danger" onclick="deleteWorker('${escapeHtml(u.login)}')">O'chirish</button>
+              </div>
+            </td>
+          `;
+          wBody.appendChild(tr);
+        });
       }
-
-      entries.forEach(([mId, mObj]) => {
-        const ops = Object.entries(getModelOperations(mObj));
-        const box = document.createElement("div");
-        box.className = "model-card-box";
-
-        const opsHtml = ops.length === 0
-          ? `<span class="info-note">Bu modelga hali operatsiya qo‘shilmagan.</span>`
-          : ops.map(([opId, opObj]) => {
-              const safeOpName = escapeHtml(opObj.name);
-              const opRate = Number(opObj.rate || 0);
-              return `
-                <span class="op-chip">
-                  <strong>${safeOpName}</strong>
-                  <span>(${opRate.toLocaleString()} so'm)</span>
-                  <button class="btn btn-xs btn-secondary" onclick='editOperationRate(${JSON.stringify(mId)}, ${JSON.stringify(opId)}, ${JSON.stringify(opObj.name || "")}, ${opRate})'>Narxni o‘zgartirish</button>
-                  <button class="btn btn-xs btn-danger" onclick='deleteOperationFromModel(${JSON.stringify(mId)}, ${JSON.stringify(opId)}, ${JSON.stringify(opObj.name || "")})'>×</button>
-                </span>
-              `;
-            }).join("");
-
-        box.innerHTML = `
-          <div class="model-card-head">
-            <div>
-              <span class="model-tag">${escapeHtml(mObj.name)}</span>
-              ${mObj.code ? `<span class="info-note" style="margin-left:8px;">Kod: ${escapeHtml(mObj.code)}</span>` : ""}
-            </div>
-            <button class="btn btn-xs btn-danger" onclick='deleteModel(${JSON.stringify(mId)}, ${JSON.stringify(mObj.name || "")})'>Modelni o‘chirish</button>
-          </div>
-          <div>${opsHtml}</div>
-        `;
-        container.appendChild(box);
-      });
-    }
-
-    function renderAdjustmentsTable(allAdj) {
-      const body = document.getElementById("adjustmentsTableBody");
-      body.innerHTML = "";
-
-      if (!allAdj || allAdj.length === 0) {
-        body.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Hozircha avans, bonus yoki jarima kiritilmagan.</td></tr>`;
-        return;
-      }
-
-      const sorted = [...allAdj].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      sorted.forEach(a => {
-        const typeLabel = a.type === "bonus" ? "Bonus (+)" : (a.type === "jarima" ? "Jarima (-)" : "Avans (-)");
-        const badgeCls = a.type === "bonus" ? "badge-ok" : (a.type === "jarima" ? "badge-rej" : "badge-wait");
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${escapeHtml(a.workerName || a.workerLogin || "")}</strong></td>
-          <td><span class="badge ${badgeCls}">${typeLabel}</span></td>
-          <td><strong>${Number(a.amount || 0).toLocaleString()} so'm</strong></td>
-          <td>
-            <button class="btn btn-xs btn-danger" onclick='removeAdjustment(${JSON.stringify(a.id)}, ${JSON.stringify(`${a.workerName || a.workerLogin} — ${typeLabel} (${Number(a.amount || 0).toLocaleString()} so'm)`)})'>Olib tashlash</button>
-          </td>
-        `;
-        body.appendChild(tr);
-      });
-    }
-
-    function renderPayrollTable(chevarEntries, allLogs, allAdj) {
-      const body = document.getElementById("payrollTableBody");
-      body.innerHTML = "";
-
-      if (chevarEntries.length === 0) {
-        body.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);">Chevar profillari mavjud emas.</td></tr>`;
-        return;
-      }
-
-      chevarEntries.forEach(([uKey, uObj]) => {
-        const login = uObj.login || uKey;
-        const wLogs = allLogs.filter(
-          l => String(l.workerLogin || "").toLowerCase() === String(login).toLowerCase()
-            && (l.status || "kutilmoqda") !== "qaytarilgan"
-        );
-        const wAdj = allAdj.filter(
-          a => String(a.workerLogin || "").toLowerCase() === String(login).toLowerCase()
-        );
-
-        const modelsSet = new Set(wLogs.map(l => l.modelName).filter(Boolean));
-        const totalCount = wLogs.reduce((s, l) => s + Number(l.count || 0), 0);
-        const earned = wLogs.reduce((s, l) => s + Number(l.total || 0), 0);
-        const avans = wAdj.filter(a => a.type === "avans").reduce((s, a) => s + Number(a.amount || 0), 0);
-        const bonus = wAdj.filter(a => a.type === "bonus").reduce((s, a) => s + Number(a.amount || 0), 0);
-        const jarima = wAdj.filter(a => a.type === "jarima").reduce((s, a) => s + Number(a.amount || 0), 0);
-        const net = earned + bonus - avans - jarima;
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${escapeHtml(uObj.name)}</strong><br><span class="info-note">${escapeHtml(login)}</span></td>
-          <td>${modelsSet.size ? Array.from(modelsSet).map(m => `<span class="model-tag" style="margin:2px;">${escapeHtml(m)}</span>`).join("") : "—"}</td>
-          <td><strong>${totalCount.toLocaleString()}</strong></td>
-          <td>${earned.toLocaleString()}</td>
-          <td style="color:var(--danger);">${avans.toLocaleString()}</td>
-          <td style="color:var(--success);">${bonus.toLocaleString()}</td>
-          <td style="color:var(--danger);">${jarima.toLocaleString()}</td>
-          <td><strong>${net.toLocaleString()} so'm</strong></td>
-        `;
-        body.appendChild(tr);
-      });
-    }
-
-    function renderWorkersTable(chevarEntries) {
-      const body = document.getElementById("workersTableBody");
-      body.innerHTML = "";
-
-      if (chevarEntries.length === 0) {
-        body.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Hozircha chevar profillari yo‘q.</td></tr>`;
-        return;
-      }
-
-      chevarEntries.forEach(([uKey, uObj]) => {
-        const login = uObj.login || uKey;
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${escapeHtml(uObj.name)}</strong></td>
-          <td>${escapeHtml(login)}</td>
-          <td><code>${escapeHtml(uObj.pass)}</code></td>
-          <td>
-            <button class="btn btn-xs btn-danger" onclick='deleteWorker(${JSON.stringify(login)}, ${JSON.stringify(uObj.name || "")})'>O‘chirish</button>
-          </td>
-        `;
-        body.appendChild(tr);
-      });
     }
 
     function exportToExcel() {
       if (!isAdminUser(currentUser)) return;
-      const ws = workshopsCache[FIXED_WORKSHOP_ID];
-      if (!ws) return;
+      const ws = workshopsCache[currentWorkshopId] || {};
+      const models = getModelsMap(ws);
+      const allLogs = Object.values(ws.logs || {});
+      const allAdjs = Object.values(ws.adjustments || {});
+      const chevars = Object.values(ws.users || {}).filter((u) => !isAdminUser(u));
 
-      const logs = Object.values(ws.logs || {}).map(l => ({
+      const kunlikRows = allLogs.map((l) => ({
         Sana: l.date || "",
-        Chevar: l.workerName || l.workerLogin || "",
+        Chevar_Ismi: l.workerName || "",
+        Chevar_Login: l.workerLogin || "",
         Model: l.modelName || "",
-        Operatsiya: l.opName || "",
-        Soni: Number(l.count || 0),
-        Narxi: Number(l.rate || 0),
-        Jami: Number(l.total || 0),
+        Operatsiya: l.operationName || "",
+        Soni_Dona: Number(l.count || 0),
+        Narxi_Som: Number(l.rate || 0),
+        Jami_Som: Number(l.total || 0),
         Holati: l.status || "kutilmoqda"
       }));
 
-      const wb = XLSX.utils.book_new();
-      const sheet = XLSX.utils.json_to_sheet(logs.length ? logs : [{ Sana: "", Chevar: "", Model: "", Operatsiya: "", Soni: 0, Narxi: 0, Jami: 0, Holati: "" }]);
-      XLSX.utils.book_append_sheet(wb, sheet, "Ishlar");
-      const safeFileName = (ws.title || "tekstil").replace(/[^a-zA-Z0-9_-]/g, "_");
-      XLSX.writeFile(wb, `${safeFileName}_hisobot.xlsx`);
-    }
+      const modelRows = Object.entries(models).map(([mId, mObj]) => {
+        const incQty = getModelIncomingLimit(mObj);
+        const mLogs = allLogs.filter((l) => (l.modelId === mId || l.modelName === mObj.name) && l.status !== "qaytarilgan");
+        const workersList = [...new Set(mLogs.map((l) => l.workerName || l.workerLogin))].join(", ");
+        const opsList = Object.values(mObj.operations || {}).map((o) => `${o.name} (${o.rate})`).join(", ");
+        return {
+          Model: mObj.name || mId,
+          Artikul: mObj.code || "",
+          Tikuvga_Kirgan_Soni: incQty,
+          Operatsiyalar: opsList,
+          Tikkan_Chevarlar: workersList,
+          Jami_Tikilgan_Ishlar: mLogs.reduce((s, l) => s + (Number(l.count) || 0), 0),
+          Jami_Summa_Som: mLogs.reduce((s, l) => s + (Number(l.total) || 0), 0)
+        };
+      });
 
-    selectLoginRole("rahbar");
+      const oylikRows = chevars.map((u) => {
+        const uLogin = String(u.login).toLowerCase();
+        const uLogs = allLogs.filter((l) => String(l.workerLogin).toLowerCase() === uLogin && l.status !== "qaytarilgan");
+        const uCount = uLogs.reduce((s, l) => s + (Number(l.count) || 0), 0);
+        const uEarned = uLogs.reduce((s, l) => s + (Number(l.total) || 0), 0);
+        const uModels = [...new Set(uLogs.map((l) => l.modelName).filter(Boolean))].join(", ");
+        const uAdjs = allAdjs.filter((a) => String(a.workerLogin).toLowerCase() === uLogin);
+        const uAvans = uAdjs.filter((a) => a.type === "avans").reduce((s, a) => s + (Number(a.amount) || 0), 0);
+        const uBonus = uAdjs.filter((a) => a.type === "bonus").reduce((s, a) => s + (Number(a.amount) || 0), 0);
+        const uJarima = uAdjs.filter((a) => a.type === "jarima").reduce((s, a) => s + (Number(a.amount) || 0), 0);
+        return {
+          Chevar_Ismi: u.name,
+          Login: u.login,
+          Tikkan_Modellari: uModels,
+          Jami_Dona: uCount,
+          Ish_Haqi_Som: uEarned,
+          Avans_Som: uAvans,
+          Bonus_Som: uBonus,
+          Jarima_Som: uJarima,
+          Yakuniy_Oylik_Som: uEarned + uBonus - uAvans - uJarima
+        };
+      });
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(oylikRows), "Oylik_Hisob");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(modelRows), "Modellar_Jadvali");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kunlikRows), "Kunlik_Ishlar");
+      XLSX.writeFile(wb, `${(ws.title || "Nafis").replace(/\s+/g, "_")}_hisobot.xlsx`);
+    }
   </script>
 </body>
 </html>
