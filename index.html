@@ -352,7 +352,7 @@
         </div>
         <div class="form-group">
           <label>Boshliq / Admin ismi</label>
-          <input id="newAdminName" type="text" placeholder="Tursunov Azizillo" />
+          <input id="newAdminName" type="text" placeholder="Boshliq ismi" />
         </div>
         <div class="form-group">
           <label>Boshliq logini</label>
@@ -375,12 +375,12 @@
     <div class="card">
       <div class="header">
         <h1>Nafis ERP Pro</h1>
-        <p>admin Tursunov Azizillo</p>
+        <p>Har bir model uchun alohida operatsiyalar va boshliq nazorati</p>
       </div>
       <div class="body">
         <div class="status-bar">
           <span><span class="dot-live"></span><span id="syncStatus">Onlayn sinxronlash faol</span></span>
-          <span style="font-size: 11px; font-weight: 700;">admin Tursunov Azizillo</span>
+          <span style="font-size: 11px; font-weight: 700;">nafis-ERP</span>
         </div>
 
         <div id="loginForm">
@@ -389,7 +389,7 @@
             <div class="role-selector">
               <div id="btnSelectRahbar" class="role-card-btn active-rahbar" onclick="selectLoginRole('rahbar')">
                 <strong>Rahbar (Boshliq)</strong>
-                <span>admin Tursunov Azizillo</span>
+                <span>To‘liq nazorat va hisob-kitob</span>
               </div>
               <div id="btnSelectChevar" class="role-card-btn" onclick="selectLoginRole('chevar')">
                 <strong>Chevar</strong>
@@ -400,7 +400,7 @@
 
           <div class="form-group">
             <label>2. Sexni tanlang</label>
-            <select id="workshopSelect" disabled></select>
+            <select id="workshopSelect"></select>
           </div>
           <div class="form-group">
             <label id="loginFieldLabel">3. Rahbar logini</label>
@@ -413,7 +413,7 @@
           <div id="loginError" class="error"></div>
           <button id="loginSubmitBtn" class="btn" onclick="performLogin()">Rahbar sifatida tizimga kirish</button>
           <div id="roleLoginHint" class="info-note">
-            admin Tursunov Azizillo — Rahbar profili orqali modellar, operatsiyalar, barcha chevarlar ishi va oyliklar boshqariladi.
+            Rahbar profili orqali modellar, operatsiyalar, barcha chevarlar ishi va oyliklar boshqariladi.
           </div>
         </div>
       </div>
@@ -423,9 +423,9 @@
   <div id="appView" class="hidden">
     <div class="topbar">
       <div>
-        <strong id="headerWorkshopTitle">admin Tursunov Azizillo — tekstil</strong>
+        <strong id="headerWorkshopTitle">Nafis ERP</strong>
         <span id="headerRolePill" class="role-pill"></span>
-        <div id="headerUserMeta" style="font-size: 12px; color: #cbd5e1; margin-top: 3px;">admin Tursunov Azizillo</div>
+        <div id="headerUserMeta" style="font-size: 12px; color: #cbd5e1; margin-top: 3px;"></div>
       </div>
       <div class="action-group">
         <button id="btnAdminCreateSex" class="btn btn-sm btn-secondary hidden" onclick="openAdminCreateSexModal()">Yangi sex ochish</button>
@@ -735,10 +735,8 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    const TEKSTIL_ID = "tekstil";
-
     let workshopsCache = {};
-    let currentWorkshopId = TEKSTIL_ID;
+    let currentWorkshopId = null;
     let currentUser = null;
     let workshopRef = null;
     let activeSectionId = "secWork";
@@ -770,7 +768,7 @@
       submitBtn.className = `btn ${isRahbarMode ? "" : "btn-success"}`;
 
       document.getElementById("roleLoginHint").textContent = isRahbarMode
-        ? "admin Tursunov Azizillo — Rahbar profili orqali modellar, operatsiyalar, barcha chevarlar ishi va oyliklar boshqariladi."
+        ? "Rahbar profili orqali modellar, operatsiyalar, barcha chevarlar ishi va oyliklar boshqariladi."
         : "Chevar profili orqali har bir chevar faqat o‘zining tikkan ishlarini kiritadi va shaxsiy hisobini ko‘radi.";
       document.getElementById("loginError").textContent = "";
     }
@@ -801,11 +799,11 @@
     function getInitialWorkshopPayload(title, adminName, adminLogin, adminPass) {
       const safeLogin = (adminLogin || "admin").trim().toLowerCase();
       return {
-        title: title || "tekstil",
+        title: title || "Nafis",
         createdAt: Date.now(),
         users: {
           [safeLogin]: {
-            name: adminName || "Tursunov Azizillo",
+            name: adminName || "Boshliq",
             login: safeLogin,
             pass: String(adminPass || "1234"),
             role: "admin"
@@ -834,46 +832,45 @@
       };
     }
 
-    function normalizeOnlyTekstil(data) {
-      if (!data || typeof data !== "object") return null;
-      const base = data[TEKSTIL_ID] || Object.values(data)[0];
-      if (!base || typeof base !== "object") return null;
-      return {
-        [TEKSTIL_ID]: {
-          ...base,
-          title: TEKSTIL_ID
-        }
-      };
-    }
-
     db.ref("workshops").on("value", async (snap) => {
       const data = snap.val();
       if (!data) {
-        const initObj = getInitialWorkshopPayload("tekstil", "Tursunov Azizillo", "admin", "1234");
-        workshopsCache = { [TEKSTIL_ID]: initObj };
-        await db.ref(`workshops/${TEKSTIL_ID}`).set(initObj);
+        await db.ref("workshops/nafis").set(
+          getInitialWorkshopPayload("Nafis", "Boshliq", "admin", "1234")
+        );
         return;
       }
-
-      const onlyTekstil = normalizeOnlyTekstil(data);
-      if (!onlyTekstil) return;
-
-      workshopsCache = onlyTekstil;
+      workshopsCache = data;
       const sel = document.getElementById("workshopSelect");
+      const prev = sel.value;
       sel.innerHTML = "";
-      const opt = document.createElement("option");
-      opt.value = TEKSTIL_ID;
-      opt.textContent = TEKSTIL_ID;
-      sel.appendChild(opt);
-      sel.value = TEKSTIL_ID;
-      sel.disabled = true;
+      Object.entries(data).forEach(([id, ws]) => {
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = ws.title || id;
+        sel.appendChild(opt);
+      });
 
       const params = new URLSearchParams(window.location.search);
+      const sexParam = params.get("sex");
       const loginParam = params.get("login");
       const roleParam = params.get("role");
 
       if (roleParam === "chevar" || roleParam === "rahbar") {
         selectLoginRole(roleParam);
+      }
+
+      if (prev && data[prev]) {
+        sel.value = prev;
+      } else if (sexParam) {
+        const match = Object.entries(data).find(
+          ([id, ws]) =>
+            id.toLowerCase() === sexParam.toLowerCase() ||
+            String(ws.title || "").toLowerCase() === sexParam.toLowerCase()
+        );
+        if (match) sel.value = match[0];
+      } else if (data.nafis) {
+        sel.value = "nafis";
       }
 
       if (loginParam && !document.getElementById("loginInput").value) {
@@ -908,7 +905,7 @@
     async function createNewWorkshop() {
       if (!isAdminUser(currentUser)) return;
       const sexName = document.getElementById("newSexName").value.trim();
-      const adminName = document.getElementById("newAdminName").value.trim() || "Tursunov Azizillo";
+      const adminName = document.getElementById("newAdminName").value.trim() || "Boshliq";
       const adminLogin = document.getElementById("newAdminLogin").value.trim().toLowerCase();
       const adminPass = document.getElementById("newAdminPass").value.trim();
       const errEl = document.getElementById("newSexError");
@@ -918,27 +915,30 @@
         return;
       }
 
-      const payload = getInitialWorkshopPayload(TEKSTIL_ID, adminName, adminLogin, adminPass);
-      workshopsCache = { [TEKSTIL_ID]: payload };
-      await db.ref(`workshops/${TEKSTIL_ID}`).set(payload);
+      const slug = sexName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "sex";
+      const wsId = `${slug}_${Math.floor(1000 + Math.random() * 9000)}`;
+
+      await db.ref(`workshops/${wsId}`).set(
+        getInitialWorkshopPayload(sexName, adminName, adminLogin, adminPass)
+      );
 
       document.getElementById("newSexName").value = "";
       document.getElementById("newAdminName").value = "";
       document.getElementById("newAdminLogin").value = "";
       document.getElementById("newAdminPass").value = "";
       closeAdminCreateSexModal();
-      showToast(`"${TEKSTIL_ID}" sexi yangilandi`);
+      showToast(`"${sexName}" yangi sex yaratildi`);
     }
 
     function performLogin() {
-      const wsId = TEKSTIL_ID;
+      const wsId = document.getElementById("workshopSelect").value;
       const login = document.getElementById("loginInput").value.trim().toLowerCase();
       const pass = document.getElementById("passInput").value.trim();
       const errEl = document.getElementById("loginError");
 
       const ws = workshopsCache[wsId];
       if (!ws || !ws.users) {
-        errEl.textContent = "tekstil sexida foydalanuvchilar topilmadi.";
+        errEl.textContent = "Tanlangan sexda foydalanuvchilar topilmadi.";
         return;
       }
 
@@ -994,7 +994,7 @@
       if (workshopRef) workshopRef.off();
       workshopRef = null;
       currentUser = null;
-      currentWorkshopId = TEKSTIL_ID;
+      currentWorkshopId = null;
       document.getElementById("passInput").value = "";
       document.getElementById("appView").classList.add("hidden");
       document.getElementById("authView").classList.remove("hidden");
@@ -1042,15 +1042,15 @@
       const admin = isAdminUser(currentUser);
       const models = getModelsMap(ws);
 
-      document.getElementById("headerWorkshopTitle").textContent = `admin Tursunov Azizillo — ${TEKSTIL_ID}`;
+      document.getElementById("headerWorkshopTitle").textContent = `${ws.title || currentWorkshopId} — Nafis ERP`;
 
       const pill = document.getElementById("headerRolePill");
       pill.textContent = admin ? "BOSHLIQ / ADMIN" : "CHEVAR PROFILI";
       pill.className = `role-pill ${admin ? "pill-admin" : "pill-chevar"}`;
 
       document.getElementById("headerUserMeta").textContent = admin
-        ? `admin Tursunov Azizillo (${currentUser.login}) — ${TEKSTIL_ID} sexi nazorati`
-        : `admin Tursunov Azizillo | Chevar: ${currentUser.name} (${currentUser.login})`;
+        ? `Boshliq: ${currentUser.name} (${currentUser.login}) — Modellar, operatsiyalar va chevarlar nazorati`
+        : `Chevar: ${currentUser.name} (${currentUser.login}) — Faqat shaxsiy ishlar va oylik hisobi`;
 
       document.getElementById("adminNavBar").classList.toggle("hidden", !admin);
       document.getElementById("btnAdminCreateSex").classList.toggle("hidden", !admin);
@@ -1950,7 +1950,7 @@
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(oylikRows), "Oylik_Hisob");
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(modelRows), "Modellar_Jadvali");
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kunlikRows), "Kunlik_Ishlar");
-      XLSX.writeFile(wb, `${(ws.title || "tekstil").replace(/\s+/g, "_")}_hisobot.xlsx`);
+      XLSX.writeFile(wb, `${(ws.title || "Nafis").replace(/\s+/g, "_")}_hisobot.xlsx`);
     }
   </script>
 </body>
