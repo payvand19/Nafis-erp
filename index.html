@@ -686,6 +686,25 @@
       <div id="secWorkers" class="app-section hidden">
         <div class="card">
           <div class="body">
+            <h3 style="margin-top:0;">Boshliq profili parolini o‘zgartirish</h3>
+            <div class="grid-3" style="align-items:end;">
+              <div class="form-group">
+                <label>Joriy parol / PIN</label>
+                <input id="bossCurrentPassInput" type="password" placeholder="Amaldagi parol / PIN" />
+              </div>
+              <div class="form-group">
+                <label>Yangi parol / PIN</label>
+                <input id="bossNewPassInput" type="text" placeholder="Yangi parol / PIN" />
+              </div>
+              <div class="form-group">
+                <button class="btn btn-success" onclick="changeBossPassword()">Boshliq parolini saqlash</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="body">
             <h3 style="margin-top:0;">Yangi chevar profili yaratish</h3>
             <div class="grid-4" style="align-items:end;">
               <div class="form-group">
@@ -1418,6 +1437,36 @@
       if (!confirm("Ushbu ish yozuvini o'chirishni tasdiqlaysizmi?")) return;
       await db.ref(`workshops/${currentWorkshopId}/logs/${logId}`).remove();
       showToast("Yozuv o'chirildi");
+    }
+
+    async function changeBossPassword() {
+      if (!isAdminUser(currentUser) || !currentWorkshopId) return;
+      const curInput = document.getElementById("bossCurrentPassInput").value.trim();
+      const newPass = document.getElementById("bossNewPassInput").value.trim();
+      const actualPass = String(currentUser.pass ?? currentUser.pin ?? "").trim();
+
+      if (!curInput || !newPass) {
+        return alert("Amaldagi va yangi parol / PIN’ni kiriting.");
+      }
+      if (curInput !== actualPass) {
+        return alert("Amaldagi parol / PIN noto'g'ri.");
+      }
+
+      const ws = workshopsCache[currentWorkshopId] || {};
+      const usersMap = ws.users || {};
+      const matchedEntry = Object.entries(usersMap).find(
+        ([, u]) => String(u.login || "").trim().toLowerCase() === currentUser.login
+      );
+      const userKey = matchedEntry ? matchedEntry[0] : currentUser.login;
+
+      await db.ref(`workshops/${currentWorkshopId}/users/${userKey}`).update({
+        pass: newPass
+      });
+      currentUser.pass = newPass;
+
+      document.getElementById("bossCurrentPassInput").value = "";
+      document.getElementById("bossNewPassInput").value = "";
+      showToast("Boshliq paroli muvaffaqiyatli o'zgartirildi");
     }
 
     async function addWorker() {
