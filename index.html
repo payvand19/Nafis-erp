@@ -51,14 +51,6 @@
     .header h1 { margin: 0 0 6px; font-size: 25px; letter-spacing: -0.4px; }
     .header p { margin: 0; font-size: 13px; opacity: 0.92; }
 
-    .tabs { display: flex; background: #f8fafc; border-bottom: 1px solid var(--border); }
-    .tab {
-      flex: 1; padding: 13px; text-align: center; cursor: pointer;
-      font-weight: 700; font-size: 14px; color: var(--muted);
-      border-bottom: 3px solid transparent; transition: 0.15s;
-    }
-    .tab.active { color: var(--primary); border-bottom-color: var(--primary); background: #fff; }
-
     .role-selector {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -327,21 +319,63 @@
     .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
     .section-head h3 { margin: 0; font-size: 16px; }
     .action-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 80;
+    }
+    .modal-card {
+      width: 100%; max-width: 440px; background: #fff; border-radius: 16px;
+      border: 1px solid var(--border); box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25); overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px; background: #f8fafc; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-head h3 { margin: 0; font-size: 15px; }
   </style>
 </head>
 <body>
 
   <div id="toastBox" class="toast"></div>
 
+  <div id="adminCreateSexModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Yangi sex ochish (Boshliq nazoratida)</h3>
+        <button class="btn btn-xs btn-secondary" onclick="closeAdminCreateSexModal()">✕</button>
+      </div>
+      <div class="body">
+        <div class="form-group">
+          <label>Yangi sex nomi</label>
+          <input id="newSexName" type="text" placeholder="Masalan: Nafis Tikuv Sexi" />
+        </div>
+        <div class="form-group">
+          <label>Boshliq / Admin ismi</label>
+          <input id="newAdminName" type="text" placeholder="Boshliq ismi" />
+        </div>
+        <div class="form-group">
+          <label>Boshliq logini</label>
+          <input id="newAdminLogin" type="text" placeholder="admin" />
+        </div>
+        <div class="form-group">
+          <label>Boshliq paroli / PIN</label>
+          <input id="newAdminPass" type="text" placeholder="1234" />
+        </div>
+        <div id="newSexError" class="error"></div>
+        <div class="action-group" style="justify-content: flex-end;">
+          <button class="btn btn-sm btn-secondary" onclick="closeAdminCreateSexModal()">Bekor qilish</button>
+          <button class="btn btn-sm btn-success" onclick="createNewWorkshop()">Sex va Boshliq profilini yaratish</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="authView" class="auth-wrap">
     <div class="card">
       <div class="header">
         <h1>Nafis ERP Pro</h1>
         <p>Har bir model uchun alohida operatsiyalar va boshliq nazorati</p>
-      </div>
-      <div class="tabs">
-        <div id="tabLogin" class="tab active" onclick="switchAuthTab('login')">Profilga kirish</div>
-        <div id="tabNewSex" class="tab" onclick="switchAuthTab('new')">Yangi sex ochish</div>
       </div>
       <div class="body">
         <div class="status-bar">
@@ -382,27 +416,6 @@
             Rahbar profili orqali modellar, operatsiyalar, barcha chevarlar ishi va oyliklar boshqariladi.
           </div>
         </div>
-
-        <div id="newSexForm" class="hidden">
-          <div class="form-group">
-            <label>Yangi sex nomi</label>
-            <input id="newSexName" type="text" placeholder="Masalan: Nafis Tikuv Sexi" />
-          </div>
-          <div class="form-group">
-            <label>Boshliq / Admin ismi</label>
-            <input id="newAdminName" type="text" placeholder="Boshliq ismi" />
-          </div>
-          <div class="form-group">
-            <label>Boshliq logini</label>
-            <input id="newAdminLogin" type="text" placeholder="admin" />
-          </div>
-          <div class="form-group">
-            <label>Boshliq paroli / PIN</label>
-            <input id="newAdminPass" type="text" placeholder="1234" />
-          </div>
-          <div id="newSexError" class="error"></div>
-          <button class="btn btn-success" onclick="createNewWorkshop()">Sex va Boshliq profilini yaratish</button>
-        </div>
       </div>
     </div>
   </div>
@@ -415,6 +428,7 @@
         <div id="headerUserMeta" style="font-size: 12px; color: #cbd5e1; margin-top: 3px;"></div>
       </div>
       <div class="action-group">
+        <button id="btnAdminCreateSex" class="btn btn-sm btn-secondary hidden" onclick="openAdminCreateSexModal()">Yangi sex ochish</button>
         <button id="btnExportExcel" class="btn btn-sm btn-success hidden" onclick="exportToExcel()">Excel hisobot</button>
         <button class="btn btn-sm btn-danger" onclick="logout()">Chiqish</button>
       </div>
@@ -867,15 +881,6 @@
       }
     });
 
-    function switchAuthTab(mode) {
-      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
-      document.getElementById("tabNewSex").classList.toggle("active", mode === "new");
-      document.getElementById("loginForm").classList.toggle("hidden", mode !== "login");
-      document.getElementById("newSexForm").classList.toggle("hidden", mode !== "new");
-      document.getElementById("loginError").textContent = "";
-      document.getElementById("newSexError").textContent = "";
-    }
-
     function switchSection(secId, btnEl) {
       activeSectionId = secId;
       document.querySelectorAll(".app-section").forEach((el) => {
@@ -886,7 +891,19 @@
       });
     }
 
+    function openAdminCreateSexModal() {
+      if (!isAdminUser(currentUser)) return;
+      document.getElementById("newSexError").textContent = "";
+      document.getElementById("adminCreateSexModal").classList.remove("hidden");
+    }
+
+    function closeAdminCreateSexModal() {
+      document.getElementById("adminCreateSexModal").classList.add("hidden");
+      document.getElementById("newSexError").textContent = "";
+    }
+
     async function createNewWorkshop() {
+      if (!isAdminUser(currentUser)) return;
       const sexName = document.getElementById("newSexName").value.trim();
       const adminName = document.getElementById("newAdminName").value.trim() || "Boshliq";
       const adminLogin = document.getElementById("newAdminLogin").value.trim().toLowerCase();
@@ -905,12 +922,12 @@
         getInitialWorkshopPayload(sexName, adminName, adminLogin, adminPass)
       );
 
-      switchAuthTab("login");
-      selectLoginRole("rahbar");
-      document.getElementById("workshopSelect").value = wsId;
-      document.getElementById("loginInput").value = adminLogin;
-      document.getElementById("passInput").value = adminPass;
-      showToast("Yangi sex yaratildi");
+      document.getElementById("newSexName").value = "";
+      document.getElementById("newAdminName").value = "";
+      document.getElementById("newAdminLogin").value = "";
+      document.getElementById("newAdminPass").value = "";
+      closeAdminCreateSexModal();
+      showToast(`"${sexName}" yangi sex yaratildi`);
     }
 
     function performLogin() {
@@ -973,6 +990,7 @@
     }
 
     function logout() {
+      closeAdminCreateSexModal();
       if (workshopRef) workshopRef.off();
       workshopRef = null;
       currentUser = null;
@@ -1035,12 +1053,14 @@
         : `Chevar: ${currentUser.name} (${currentUser.login}) — Faqat shaxsiy ishlar va oylik hisobi`;
 
       document.getElementById("adminNavBar").classList.toggle("hidden", !admin);
+      document.getElementById("btnAdminCreateSex").classList.toggle("hidden", !admin);
       document.getElementById("btnExportExcel").classList.toggle("hidden", !admin);
       document.getElementById("thActions").classList.toggle("hidden", !admin);
       document.getElementById("rahbarFilterWorker").classList.toggle("hidden", !admin);
       document.getElementById("chevarPositionsCard").classList.toggle("hidden", admin);
 
       if (!admin) {
+        closeAdminCreateSexModal();
         switchSection("secWork");
       } else {
         switchSection(activeSectionId);
