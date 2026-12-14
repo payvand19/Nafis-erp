@@ -661,6 +661,29 @@
         <div class="card">
           <div class="body">
             <div class="section-head">
+              <h3>Kiritilgan avans, bonus va jarimalar ro‘yxati</h3>
+              <span class="info-note" style="margin:0;">Summa yoki turini o‘zgartirish / o‘chirish mumkin</span>
+            </div>
+            <div style="overflow-x: auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Sana</th>
+                    <th>Chevar</th>
+                    <th>Turi</th>
+                    <th>Summa (so'm)</th>
+                    <th>Boshqaruv</th>
+                  </tr>
+                </thead>
+                <tbody id="adjustmentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="body">
+            <div class="section-head">
               <h3>Chevarlarning oylik hisob-kitobi</h3>
               <span class="info-note" style="margin:0;">Qaytarilgan ishlar oylik hisobiga kirmaydi</span>
             </div>
@@ -1526,6 +1549,38 @@
       showToast("Hisob-kitobga kiritildi");
     }
 
+    async function editAdjustment(adjId, currentType, currentAmount) {
+      if (!isAdminUser(currentUser) || !currentWorkshopId) return;
+      const nextTypeRaw = prompt("Turini kiriting (avans / bonus / jarima):", currentType || "avans");
+      if (nextTypeRaw === null) return;
+      const cleanType = nextTypeRaw.trim().toLowerCase();
+      if (!["avans", "bonus", "jarima"].includes(cleanType)) {
+        return alert("Tur faqat 'avans', 'bonus' yoki 'jarima' bo'lishi kerak.");
+      }
+
+      const nextAmountRaw = prompt("Yangi summa (so'm):", currentAmount || 0);
+      if (nextAmountRaw === null) return;
+      const nextAmount = Number(nextAmountRaw);
+      if (!nextAmount || nextAmount <= 0) {
+        return alert("To'g'ri summa kiriting.");
+      }
+
+      await db.ref(`workshops/${currentWorkshopId}/adjustments/${adjId}`).update({
+        type: cleanType,
+        amount: nextAmount,
+        editedBy: currentUser.login,
+        editedAt: Date.now()
+      });
+      showToast("Avans / hisob-kitob yangilandi");
+    }
+
+    async function deleteAdjustment(adjId) {
+      if (!isAdminUser(currentUser) || !currentWorkshopId) return;
+      if (!confirm("Ushbu yozuvni o'chirishni tasdiqlaysizmi?")) return;
+      await db.ref(`workshops/${currentWorkshopId}/adjustments/${adjId}`).remove();
+      showToast("Yozuv o'chirildi");
+    }
+
     function renderChevarPositionsSummary(allLogs, modelFilter, statusFilter) {
       const container = document.getElementById("chevarPositionsContainer");
       if (!container || !currentUser || isAdminUser(currentUser)) return;
@@ -1757,7 +1812,8 @@
       const models = getModelsMap(ws);
 
       const allLogs = Object.entries(ws.logs || {}).map(([id, item]) => ({ id, ...item }));
-      const allAdjs = Object.values(ws.adjustments || {});
+      const allAdjsWithId = Object.entries(ws.adjustments || {}).map(([id, item]) => ({ id, ...item }));
+      const allAdjs = allAdjsWithId.map((a) => ({ ...a }));
       const workerFilter = admin ? (document.getElementById("rahbarFilterWorker").value || "ALL") : currentUser.login;
       const modelFilter = document.getElementById("filterModel").value || "ALL";
       const statusFilter = document.getElementById("filterStatus").value || "ALL";
@@ -1886,6 +1942,33 @@
         }
 
         const chevars = Object.values(ws.users || {}).filter((u) => !isAdminUser(u));
+        const adjBody = document.getElementById("adjustmentsTableBody");
+        adjBody.innerHTML = "";
+        if (!allAdjsWithId.length) {
+          adjBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b; padding:14px;">Hozircha avans, bonus yoki jarima yozuvlari yo'q</td></tr>`;
+        } else {
+          [...allAdjsWithId].reverse().forEach((a) => {
+            const wObj = chevars.find((u) => String(u.login || "").toLowerCase() === String(a.workerLogin || "").toLowerCase());
+            const wLabel = wObj ? `${wObj.name} (${wObj.login})` : (a.workerLogin || "—");
+            const typeName = a.type === "bonus" ? "Bonus (+)" : a.type === "jarima" ? "Jarima (-)" : "Avans (-)";
+            const badgeCls = a.type === "bonus" ? "badge-ok" : a.type === "jarima" ? "badge-rej" : "badge-wait";
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>${escapeHtml(a.date || "")}</td>
+              <td><strong>${escapeHtml(wLabel)}</strong></td>
+              <td><span class="badge ${badgeCls}">${escapeHtml(typeName)}</span></td>
+              <td><strong>${Number(a.amount || 0).toLocaleString()} so'm</strong></td>
+              <td>
+                <div class="action-group">
+                  <button class="btn btn-xs btn-secondary" onclick="editAdjustment('${escapeHtml(a.id)}','${escapeHtml(a.type || "avans")}',${Number(a.amount || 0)})">O'zgartirish</button>
+                  <button class="btn btn-xs btn-danger" onclick="deleteAdjustment('${escapeHtml(a.id)}')">O'chirish</button>
+                </div>
+              </td>
+            `;
+            adjBody.appendChild(tr);
+          });
+        }
+
         const pBody = document.getElementById("payrollTableBody");
         pBody.innerHTML = "";
 
