@@ -1065,20 +1065,32 @@
       return Number(mObj?.incomingQty ?? mObj?.limit ?? mObj?.totalQty ?? 0) || 0;
     }
 
+    function isLogForModel(log, modelId, modelName) {
+      const cleanModelId = String(modelId || "").trim();
+      const cleanModelName = String(modelName || "").trim().toLowerCase();
+      const logModelId = String(log?.modelId || "").trim();
+      const logModelName = String(log?.modelName || "").trim().toLowerCase();
+
+      if (cleanModelId && logModelId && cleanModelId === logModelId) return true;
+      if (cleanModelName && logModelName && cleanModelName === logModelName) return true;
+      return false;
+    }
+
     function getOperationTotalSewn(allLogs, modelId, modelName, opId, opName) {
+      const cleanOpId = String(opId || "").trim();
       const targetOpKey = String(opName || "").trim().toLowerCase();
+
       return allLogs
         .filter((l) => {
           if (l.status === "qaytarilgan") return false;
-          const sameModel =
-            (modelId && l.modelId === modelId) ||
-            (!l.modelId && modelName && l.modelName === modelName) ||
-            (modelName && String(l.modelName || "").trim().toLowerCase() === String(modelName).trim().toLowerCase());
-          if (!sameModel) return false;
-          const sameOp =
-            (opId && l.operationId === opId) ||
-            (targetOpKey && String(l.operationName || "").trim().toLowerCase() === targetOpKey);
-          return sameOp;
+          if (!isLogForModel(l, modelId, modelName)) return false;
+
+          const logOpId = String(l.operationId || "").trim();
+          const logOpKey = String(l.operationName || "").trim().toLowerCase();
+
+          if (targetOpKey && logOpKey && targetOpKey === logOpKey) return true;
+          if (!targetOpKey && cleanOpId && logOpId && cleanOpId === logOpId) return true;
+          return false;
         })
         .reduce((sum, l) => sum + (Number(l.count) || 0), 0);
     }
@@ -1272,15 +1284,16 @@
       }
 
       const incomingLimit = getModelIncomingLimit(modelObj);
+      const modelLabel = modelObj.name || modelId;
       if (!opObj) {
-        quotaEl.textContent = `Model tikuvga kirgan soni: ${incomingLimit.toLocaleString()} dona`;
+        quotaEl.textContent = `"${modelLabel}" modeli tikuvga kirgan soni: ${incomingLimit.toLocaleString()} dona`;
         return;
       }
 
       const alreadySewnOp = getOperationTotalSewn(allLogs, modelId, modelObj.name, opId, opObj.name);
       const remainingOp = Math.max(0, incomingLimit - alreadySewnOp);
       quotaEl.textContent =
-        `Tikuvga kirgan: ${incomingLimit.toLocaleString()} dona | "${opObj.name}" pozitsiyada tikilgan: ${alreadySewnOp.toLocaleString()} dona | Qolgan limit: ${remainingOp.toLocaleString()} dona`;
+        `Model "${modelLabel}" — Kirgan: ${incomingLimit.toLocaleString()} dona | "${opObj.name}" pozitsiyada tikilgan: ${alreadySewnOp.toLocaleString()} dona | Qolgan limit: ${remainingOp.toLocaleString()} dona`;
     }
 
     async function handleSaveDailyWork() {
@@ -1390,7 +1403,7 @@
         if (sewn > maxOpSewn) maxOpSewn = sewn;
       });
       allLogs.forEach((l) => {
-        if (l.status !== "qaytarilgan" && ((l.modelId === modelId) || (!l.modelId && l.modelName === modelName))) {
+        if (l.status !== "qaytarilgan" && isLogForModel(l, modelId, modelName)) {
           const sewn = getOperationTotalSewn(allLogs, modelId, modelName, l.operationId, l.operationName);
           if (sewn > maxOpSewn) maxOpSewn = sewn;
         }
@@ -1661,7 +1674,7 @@
         const mName = mObj.name || mKey;
         const incQty = getModelIncomingLimit(mObj);
         const mLogs = activeLogs.filter(
-          (l) => (l.modelId === mKey) || (!l.modelId && l.modelName === mName)
+          (l) => isLogForModel(l, mKey, mName)
         );
 
         const opColumns = [];
@@ -1830,7 +1843,7 @@
           const matchWorker = admin
             ? (workerFilter === "ALL" || String(l.workerLogin).toLowerCase() === workerFilter)
             : String(l.workerLogin).toLowerCase() === currentUser.login;
-          const matchModel = modelFilter === "ALL" || l.modelId === modelFilter || l.modelName === (models[modelFilter]?.name);
+          const matchModel = modelFilter === "ALL" || isLogForModel(l, modelFilter, models[modelFilter]?.name);
           const matchStatus = statusFilter === "ALL" || (l.status || "kutilmoqda") === statusFilter;
           return matchWorker && matchModel && matchStatus;
         })
@@ -1872,7 +1885,7 @@
         const matchWorker = admin
           ? (workerFilter === "ALL" || String(l.workerLogin).toLowerCase() === workerFilter)
           : String(l.workerLogin).toLowerCase() === currentUser.login;
-        const matchModel = modelFilter === "ALL" || l.modelId === modelFilter || l.modelName === (models[modelFilter]?.name);
+        const matchModel = modelFilter === "ALL" || isLogForModel(l, modelFilter, models[modelFilter]?.name);
         return matchWorker && matchModel && l.status !== "qaytarilgan";
       });
 
@@ -2046,7 +2059,7 @@
 
       const modelRows = Object.entries(models).map(([mId, mObj]) => {
         const incQty = getModelIncomingLimit(mObj);
-        const mLogs = allLogs.filter((l) => (l.modelId === mId || l.modelName === mObj.name) && l.status !== "qaytarilgan");
+        const mLogs = allLogs.filter((l) => isLogForModel(l, mId, mObj.name) && l.status !== "qaytarilgan");
         const workersList = [...new Set(mLogs.map((l) => l.workerName || l.workerLogin))].join(", ");
         const opsList = Object.values(mObj.operations || {}).map((o) => `${o.name} (${o.rate})`).join(", ");
         return {
