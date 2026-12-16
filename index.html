@@ -376,36 +376,6 @@
     </div>
   </div>
 
-  <div id="editChevarPosModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="editChevarModalTitle">Pozitsiyani o'zgartirish</h3>
-        <button class="btn btn-xs btn-secondary" onclick="closeEditChevarPosModal()">✕</button>
-      </div>
-      <div class="body">
-        <div class="form-group">
-          <label>Qaysi kunlik yozuv o‘zgartiriladi?</label>
-          <select id="editChevarLogSelect" onchange="handleEditChevarLogChange()"></select>
-        </div>
-        <div class="form-group">
-          <label>Yangi pozitsiya (operatsiya)</label>
-          <select id="editChevarOpSelect" onchange="updateEditChevarPreview()"></select>
-        </div>
-        <div class="form-group">
-          <label>Soni (dona)</label>
-          <input id="editChevarCountInput" type="number" min="1" oninput="updateEditChevarPreview()" />
-        </div>
-        <div id="editChevarPreview" class="info-note" style="font-weight:700; color:var(--primary);"></div>
-        <div id="editChevarQuota" class="info-note"></div>
-        <div id="editChevarError" class="error"></div>
-        <div class="action-group" style="justify-content: flex-end; margin-top: 10px;">
-          <button class="btn btn-sm btn-secondary" onclick="closeEditChevarPosModal()">Bekor qilish</button>
-          <button class="btn btn-sm btn-success" onclick="saveEditedChevarPosition()">Saqlash</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div id="authView" class="auth-wrap">
     <div class="card">
       <div class="header">
@@ -546,7 +516,7 @@
           <div class="body">
             <div class="section-head">
               <h3>Mening pozitsiyalar bo‘yicha jamlangan ishlarim</h3>
-              <span class="info-note" style="margin:0;">Har bir model va pozitsiya (operatsiya) bo‘yicha alohida yig‘indi — o‘zgartirish mumkin</span>
+              <span class="info-note" style="margin:0;">Har bir model va pozitsiya (operatsiya) bo‘yicha alohida yig‘indi — kerakli pozitsiyani o‘chirish mumkin</span>
             </div>
             <div id="chevarPositionsContainer" class="pos-summary-grid"></div>
           </div>
@@ -593,7 +563,7 @@
                     <th>Narxi</th>
                     <th>Jami (so'm)</th>
                     <th>Holati</th>
-                    <th id="thActions">Amallar</th>
+                    <th id="thActions" class="hidden">Boshliq nazorati</th>
                   </tr>
                 </thead>
                 <tbody id="logsTableBody"></tbody>
@@ -816,7 +786,6 @@
     let workshopRef = null;
     let activeSectionId = "secWork";
     let selectedLoginMode = "rahbar";
-    let editingChevarLogsList = [];
 
     function selectLoginRole(mode) {
       selectedLoginMode = mode === "chevar" ? "chevar" : "rahbar";
@@ -1067,7 +1036,6 @@
 
     function logout() {
       closeAdminCreateSexModal();
-      closeEditChevarPosModal();
       if (workshopRef) workshopRef.off();
       workshopRef = null;
       currentUser = null;
@@ -1107,13 +1075,12 @@
       return false;
     }
 
-    function getOperationTotalSewn(allLogs, modelId, modelName, opId, opName, excludeLogId = null) {
+    function getOperationTotalSewn(allLogs, modelId, modelName, opId, opName) {
       const cleanOpId = String(opId || "").trim();
       const targetOpKey = String(opName || "").trim().toLowerCase();
 
       return allLogs
         .filter((l) => {
-          if (excludeLogId && l.id === excludeLogId) return false;
           if (l.status === "qaytarilgan") return false;
           if (!isLogForModel(l, modelId, modelName)) return false;
 
@@ -1146,7 +1113,7 @@
       document.getElementById("adminNavBar").classList.toggle("hidden", !admin);
       document.getElementById("btnAdminCreateSex").classList.toggle("hidden", !admin);
       document.getElementById("btnExportExcel").classList.toggle("hidden", !admin);
-      document.getElementById("thActions").textContent = admin ? "Boshliq nazorati" : "Pozitsiyani o'zgartirish";
+      document.getElementById("thActions").classList.toggle("hidden", !admin);
       document.getElementById("rahbarFilterWorker").classList.toggle("hidden", !admin);
       document.getElementById("chevarPositionsCard").classList.toggle("hidden", admin);
       document.getElementById("modelSheetsCard").classList.toggle("hidden", !admin);
@@ -1155,7 +1122,6 @@
         closeAdminCreateSexModal();
         switchSection("secWork");
       } else {
-        closeEditChevarPosModal();
         switchSection(activeSectionId);
       }
 
@@ -1300,7 +1266,7 @@
     function updatePreviewTotal() {
       const ws = workshopsCache[currentWorkshopId] || {};
       const models = getModelsMap(ws);
-      const allLogs = Object.entries(ws.logs || {}).map(([id, item]) => ({ id, ...item }));
+      const allLogs = Object.values(ws.logs || {});
       const modelId = document.getElementById("workModelSelect").value;
       const modelObj = models[modelId];
       const opId = document.getElementById("workOpSelect").value;
@@ -1335,7 +1301,7 @@
       const ws = workshopsCache[currentWorkshopId] || {};
       const admin = isAdminUser(currentUser);
       const models = getModelsMap(ws);
-      const allLogs = Object.entries(ws.logs || {}).map(([id, item]) => ({ id, ...item }));
+      const allLogs = Object.values(ws.logs || {});
       const errEl = document.getElementById("workLimitError");
       errEl.textContent = "";
 
@@ -1393,186 +1359,33 @@
       showToast("Ish muvaffaqiyatli saqlandi");
     }
 
-    function openEditChevarPosModal(modelKeyNorm, opKeyNorm, preferredLogId = null) {
+    async function deleteChevarPositionEntries(modelKeyNorm, opKeyNorm, displayModelName, displayOpName) {
       if (!currentUser || isAdminUser(currentUser) || !currentWorkshopId) return;
       const ws = workshopsCache[currentWorkshopId] || {};
-      const allLogs = Object.entries(ws.logs || {}).map(([id, item]) => ({ id, ...item }));
+      const allLogsEntries = Object.entries(ws.logs || {});
       const myKey = String(currentUser.login || "").toLowerCase();
 
-      let matchingLogs = allLogs.filter((l) => {
-        if (String(l.workerLogin || "").toLowerCase() !== myKey) return false;
-        if (l.status === "qaytarilgan") return false;
-        if (preferredLogId && l.id === preferredLogId) return true;
-        const mNorm = String(l.modelName || "Model").trim().toLowerCase();
-        const oNorm = String(l.operationName || "Operatsiya").trim().toLowerCase();
-        return !preferredLogId && mNorm === modelKeyNorm && oNorm === opKeyNorm;
-      });
+      const matchingIds = allLogsEntries
+        .filter(([, l]) => {
+          if (String(l.workerLogin || "").toLowerCase() !== myKey) return false;
+          const mNorm = String(l.modelName || "Model").trim().toLowerCase();
+          const oNorm = String(l.operationName || "Operatsiya").trim().toLowerCase();
+          return mNorm === modelKeyNorm && oNorm === opKeyNorm;
+        })
+        .map(([id]) => id);
 
-      matchingLogs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      if (!matchingLogs.length) {
-        return alert("O'zgartirish uchun mos yozuv topilmadi.");
+      if (!matchingIds.length) {
+        return alert("O'chirish uchun ushbu pozitsiya yozuvlari topilmadi.");
       }
 
-      editingChevarLogsList = matchingLogs;
-      const firstLog = matchingLogs[0];
-      document.getElementById("editChevarModalTitle").textContent =
-        `${firstLog.modelName || "Model"} — pozitsiyani o'zgartirish`;
-
-      const logSel = document.getElementById("editChevarLogSelect");
-      logSel.innerHTML = "";
-      matchingLogs.forEach((l) => {
-        const opt = document.createElement("option");
-        opt.value = l.id;
-        opt.textContent = `${l.date || ""} — ${l.operationName} (${Number(l.count || 0).toLocaleString()} dona)`;
-        logSel.appendChild(opt);
-      });
-
-      document.getElementById("editChevarError").textContent = "";
-      document.getElementById("editChevarPosModal").classList.remove("hidden");
-      handleEditChevarLogChange();
-    }
-
-    function closeEditChevarPosModal() {
-      document.getElementById("editChevarPosModal").classList.add("hidden");
-      document.getElementById("editChevarError").textContent = "";
-      editingChevarLogsList = [];
-    }
-
-    function resolveModelEntryForLog(models, logItem) {
-      if (logItem.modelId && models[logItem.modelId]) {
-        return [logItem.modelId, models[logItem.modelId]];
-      }
-      const targetName = String(logItem.modelName || "").trim().toLowerCase();
-      return Object.entries(models).find(
-        ([, mObj]) => String(mObj.name || "").trim().toLowerCase() === targetName
-      ) || [null, null];
-    }
-
-    function handleEditChevarLogChange() {
-      const ws = workshopsCache[currentWorkshopId] || {};
-      const models = getModelsMap(ws);
-      const selectedLogId = document.getElementById("editChevarLogSelect").value;
-      const logItem = editingChevarLogsList.find((l) => l.id === selectedLogId) || editingChevarLogsList[0];
-      if (!logItem) return;
-
-      const [, modelObj] = resolveModelEntryForLog(models, logItem);
-      const opSel = document.getElementById("editChevarOpSelect");
-      opSel.innerHTML = "";
-
-      const opsEntries = Object.entries(modelObj?.operations || {});
-      if (!opsEntries.length) {
-        const opt = document.createElement("option");
-        opt.value = logItem.operationId || "";
-        opt.textContent = `${logItem.operationName} — ${Number(logItem.rate || 0).toLocaleString()} so'm`;
-        opSel.appendChild(opt);
-      } else {
-        opsEntries.forEach(([opId, op]) => {
-          const opt = document.createElement("option");
-          opt.value = opId;
-          opt.textContent = `${op.name} — ${Number(op.rate || 0).toLocaleString()} so'm`;
-          opSel.appendChild(opt);
-        });
-        if (logItem.operationId && modelObj.operations[logItem.operationId]) {
-          opSel.value = logItem.operationId;
-        } else {
-          const matchByName = opsEntries.find(
-            ([, op]) => String(op.name || "").trim().toLowerCase() === String(logItem.operationName || "").trim().toLowerCase()
-          );
-          if (matchByName) opSel.value = matchByName[0];
-        }
-      }
-
-      document.getElementById("editChevarCountInput").value = Number(logItem.count || 0);
-      document.getElementById("editChevarError").textContent = "";
-      updateEditChevarPreview();
-    }
-
-    function updateEditChevarPreview() {
-      const ws = workshopsCache[currentWorkshopId] || {};
-      const models = getModelsMap(ws);
-      const allLogs = Object.entries(ws.logs || {}).map(([id, item]) => ({ id, ...item }));
-      const selectedLogId = document.getElementById("editChevarLogSelect").value;
-      const logItem = editingChevarLogsList.find((l) => l.id === selectedLogId) || editingChevarLogsList[0];
-      if (!logItem) return;
-
-      const [resolvedModelId, modelObj] = resolveModelEntryForLog(models, logItem);
-      const opId = document.getElementById("editChevarOpSelect").value;
-      const opObj = modelObj?.operations?.[opId];
-      const rate = Number(opObj?.rate ?? logItem.rate ?? 0) || 0;
-      const count = Number(document.getElementById("editChevarCountInput").value) || 0;
-
-      document.getElementById("editChevarPreview").textContent =
-        `Yangi hisob: ${count.toLocaleString()} × ${rate.toLocaleString()} = ${(count * rate).toLocaleString()} so'm`;
-
-      const quotaEl = document.getElementById("editChevarQuota");
-      if (!modelObj) {
-        quotaEl.textContent = "";
+      if (!confirm(`"${displayModelName}" modelidagi "${displayOpName}" pozitsiyasini (${matchingIds.length} ta yozuv) o'chirib yuborishni xohlaysizmi?`)) {
         return;
       }
 
-      const incomingLimit = getModelIncomingLimit(modelObj);
-      const opName = opObj?.name || logItem.operationName;
-      const otherSewn = getOperationTotalSewn(allLogs, resolvedModelId, modelObj.name, opId, opName, logItem.id);
-      const remaining = Math.max(0, incomingLimit - otherSewn);
-      quotaEl.textContent =
-        `Model "${modelObj.name}" — Kirgan: ${incomingLimit.toLocaleString()} dona | Ushbu pozitsiya uchun ruxsat etilgan maksimal son: ${remaining.toLocaleString()} dona`;
-    }
-
-    async function saveEditedChevarPosition() {
-      if (!currentUser || isAdminUser(currentUser) || !currentWorkshopId) return;
-      const ws = workshopsCache[currentWorkshopId] || {};
-      const models = getModelsMap(ws);
-      const allLogs = Object.entries(ws.logs || {}).map(([id, item]) => ({ id, ...item }));
-      const errEl = document.getElementById("editChevarError");
-      errEl.textContent = "";
-
-      const selectedLogId = document.getElementById("editChevarLogSelect").value;
-      const logItem = editingChevarLogsList.find((l) => l.id === selectedLogId) || editingChevarLogsList[0];
-      if (!logItem) return;
-
-      if (String(logItem.workerLogin || "").toLowerCase() !== String(currentUser.login || "").toLowerCase()) {
-        errEl.textContent = "Faqat o'zingiz kiritgan yozuvni o'zgartira olasiz.";
-        return;
-      }
-
-      const [resolvedModelId, modelObj] = resolveModelEntryForLog(models, logItem);
-      const opId = document.getElementById("editChevarOpSelect").value;
-      const opObj = modelObj?.operations?.[opId];
-      const newCount = Number(document.getElementById("editChevarCountInput").value);
-
-      if (!newCount || newCount <= 0) {
-        errEl.textContent = "Dona sonini to'g'ri kiriting.";
-        return;
-      }
-
-      const newOpName = opObj?.name || logItem.operationName;
-      const newRate = Number(opObj?.rate ?? logItem.rate ?? 0) || 0;
-
-      if (modelObj) {
-        const incomingLimit = getModelIncomingLimit(modelObj);
-        const otherSewn = getOperationTotalSewn(allLogs, resolvedModelId, modelObj.name, opId, newOpName, logItem.id);
-        if (otherSewn + newCount > incomingLimit) {
-          errEl.textContent =
-            `"${modelObj.name}" modeli tikuvga ${incomingLimit.toLocaleString()} dona kirgan. "${newOpName}" pozitsiyada boshqa yozuvlar bilan ${otherSewn.toLocaleString()} dona bor — jami ${(otherSewn + newCount).toLocaleString()} dona bo‘lib limitdan oshib ketadi!`;
-          return;
-        }
-      }
-
-      await db.ref(`workshops/${currentWorkshopId}/logs/${logItem.id}`).update({
-        modelId: resolvedModelId || logItem.modelId || "",
-        modelName: modelObj?.name || logItem.modelName,
-        operationId: opId || logItem.operationId || "",
-        operationName: newOpName,
-        count: newCount,
-        rate: newRate,
-        total: newCount * newRate,
-        status: "kutilmoqda",
-        editedBy: currentUser.login,
-        editedAt: Date.now()
-      });
-
-      closeEditChevarPosModal();
-      showToast("Pozitsiya muvaffaqiyatli o'zgartirildi");
+      await Promise.all(
+        matchingIds.map((logId) => db.ref(`workshops/${currentWorkshopId}/logs/${logId}`).remove())
+      );
+      showToast(`"${displayOpName}" pozitsiyasi o'chirib yuborildi`);
     }
 
     async function addModel() {
@@ -1606,7 +1419,7 @@
       const ws = workshopsCache[currentWorkshopId] || {};
       const models = getModelsMap(ws);
       const mObj = models[modelId] || {};
-      const allLogs = Object.entries(ws.logs || {}).map(([id, item]) => ({ id, ...item }));
+      const allLogs = Object.values(ws.logs || {});
 
       const nextVal = prompt(`"${modelName}" modelining tikuvga kirgan soni (dona):`, currentQty || 0);
       if (nextVal === null) return;
@@ -1858,9 +1671,9 @@
               <div class="pos-qty">${Number(item.count).toLocaleString()} dona</div>
               <div class="info-note" style="margin-top:3px;">Jami: ${Number(item.total).toLocaleString()} so'm</div>
             </div>
-            <button class="btn btn-xs btn-secondary" style="margin-top:10px; align-self:flex-start;"
-              onclick="openEditChevarPosModal(${JSON.stringify(item.mNorm)}, ${JSON.stringify(item.oNorm)})">
-              Pozitsiyani o'zgartirish
+            <button class="btn btn-xs btn-danger" style="margin-top:10px; align-self:flex-start;"
+              onclick="deleteChevarPositionEntries(${JSON.stringify(item.mNorm)}, ${JSON.stringify(item.oNorm)}, ${JSON.stringify(item.modelName)}, ${JSON.stringify(item.opName)})">
+              Pozitsiyani o'chirish
             </button>
           </div>
         `
@@ -2084,13 +1897,11 @@
       tbody.innerHTML = "";
 
       if (!visibleLogs.length) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#64748b; padding:18px;">Hozircha yozuvlar yo'q</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${admin ? 9 : 8}" style="text-align:center; color:#64748b; padding:18px;">Hozircha yozuvlar yo'q</td></tr>`;
       } else {
         visibleLogs.forEach((l) => {
           const st = l.status || "kutilmoqda";
           const cls = st === "tasdiqlangan" ? "badge-ok" : st === "qaytarilgan" ? "badge-rej" : "badge-wait";
-          const mNorm = String(l.modelName || "Model").trim().toLowerCase();
-          const oNorm = String(l.operationName || "Operatsiya").trim().toLowerCase();
           const tr = document.createElement("tr");
           tr.innerHTML = `
             <td>${escapeHtml(l.date)}</td>
@@ -2101,18 +1912,14 @@
             <td>${Number(l.rate || 0).toLocaleString()}</td>
             <td><strong>${Number(l.total || 0).toLocaleString()}</strong></td>
             <td><span class="badge ${cls}">${escapeHtml(st)}</span></td>
-            <td>
-              ${admin ? `
+            ${admin ? `
+              <td>
                 <div class="action-group">
                   <button class="btn btn-xs btn-success" title="Tasdiqlash" onclick="setLogStatus('${l.id}','tasdiqlangan')">✓</button>
                   <button class="btn btn-xs btn-secondary" title="Qaytarish" onclick="setLogStatus('${l.id}','qaytarilgan')">✕</button>
                   <button class="btn btn-xs btn-danger" onclick="deleteLog('${l.id}')">O'chirish</button>
-                </div>` : (st !== "qaytarilgan" ? `
-                <button class="btn btn-xs btn-secondary"
-                  onclick="openEditChevarPosModal(${JSON.stringify(mNorm)}, ${JSON.stringify(oNorm)}, '${escapeHtml(l.id)}')">
-                  O'zgartirish
-                </button>` : `<span class="info-note">—</span>`)}
-            </td>
+                </div>
+              </td>` : ""}
           `;
           tbody.appendChild(tr);
         });
