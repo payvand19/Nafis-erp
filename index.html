@@ -841,6 +841,23 @@
         .replace(/"/g, "&quot;");
     }
 
+    function normalizeKey(str) {
+      return String(str ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function isOwnChevarLog(log, user) {
+      if (!log || !user) return false;
+      const uLogin = normalizeKey(user.login);
+      const uName = normalizeKey(user.name);
+      const lWorker = normalizeKey(log.workerLogin);
+      const lWorkerName = normalizeKey(log.workerName);
+      const lCreator = normalizeKey(log.createdBy);
+
+      if (uLogin && (lWorker === uLogin || lCreator === uLogin)) return true;
+      if (uName && (lWorkerName === uName || lWorker === uName)) return true;
+      return false;
+    }
+
     function getInitialWorkshopPayload(title, adminName, adminLogin, adminPass) {
       const safeLogin = (adminLogin || "admin").trim().toLowerCase();
       return {
@@ -1066,9 +1083,9 @@
 
     function isLogForModel(log, modelId, modelName) {
       const cleanModelId = String(modelId || "").trim();
-      const cleanModelName = String(modelName || "").trim().toLowerCase();
+      const cleanModelName = normalizeKey(modelName);
       const logModelId = String(log?.modelId || "").trim();
-      const logModelName = String(log?.modelName || "").trim().toLowerCase();
+      const logModelName = normalizeKey(log?.modelName);
 
       if (cleanModelId && logModelId && cleanModelId === logModelId) return true;
       if (cleanModelName && logModelName && cleanModelName === logModelName) return true;
@@ -1077,7 +1094,7 @@
 
     function getOperationTotalSewn(allLogs, modelId, modelName, opId, opName) {
       const cleanOpId = String(opId || "").trim();
-      const targetOpKey = String(opName || "").trim().toLowerCase();
+      const targetOpKey = normalizeKey(opName);
 
       return allLogs
         .filter((l) => {
@@ -1085,7 +1102,7 @@
           if (!isLogForModel(l, modelId, modelName)) return false;
 
           const logOpId = String(l.operationId || "").trim();
-          const logOpKey = String(l.operationName || "").trim().toLowerCase();
+          const logOpKey = normalizeKey(l.operationName);
 
           if (targetOpKey && logOpKey && targetOpKey === logOpKey) return true;
           if (!targetOpKey && cleanOpId && logOpId && cleanOpId === logOpId) return true;
@@ -1361,31 +1378,53 @@
 
     async function deleteChevarPositionEntries(modelKeyNorm, opKeyNorm, displayModelName, displayOpName) {
       if (!currentUser || isAdminUser(currentUser) || !currentWorkshopId) return;
-      const ws = workshopsCache[currentWorkshopId] || {};
-      const allLogsEntries = Object.entries(ws.logs || {});
-      const myKey = String(currentUser.login || "").toLowerCase();
+      const errEl = document.getElementById("workLimitError");
+      if (errEl) errEl.textContent = "";
+
+      const snap = await db.ref(`workshops/${currentWorkshopId}/logs`).get();
+      const logsObj = snap.exists() ? (snap.val() || {}) : (workshopsCache[currentWorkshopId]?.logs || {});
+      const allLogsEntries = Object.entries(logsObj);
+
+      const targetModelNorm = normalizeKey(modelKeyNorm || displayModelName || "Model");
+      const targetOpNorm = normalizeKey(opKeyNorm || displayOpName || "Operatsiya");
 
       const matchingIds = allLogsEntries
         .filter(([, l]) => {
-          if (String(l.workerLogin || "").toLowerCase() !== myKey) return false;
-          const mNorm = String(l.modelName || "Model").trim().toLowerCase();
-          const oNorm = String(l.operationName || "Operatsiya").trim().toLowerCase();
-          return mNorm === modelKeyNorm && oNorm === opKeyNorm;
+          if (!l || !isOwnChevarLog(l, currentUser)) return false;
+          const mNorm = normalizeKey(l.modelName || "Model");
+          const oNorm = normalizeKey(l.operationName || "Operatsiya");
+          return mNorm === targetModelNorm && oNorm === targetOpNorm;
         })
         .map(([id]) => id);
 
       if (!matchingIds.length) {
-        return alert("O'chirish uchun ushbu pozitsiya yozuvlari topilmadi.");
+        const msg = `"${displayModelName}" modelidagi "${displayOpName}" pozitsiyasi bo'yicha o'chiriladigan yozuv topilmadi.`;
+        if (errEl) errEl.textContent = msg;
+        alert(msg);
+        return;
       }
 
       if (!confirm(`"${displayModelName}" modelidagi "${displayOpName}" pozitsiyasini (${matchingIds.length} ta yozuv) o'chirib yuborishni xohlaysizmi?`)) {
         return;
       }
 
-      await Promise.all(
-        matchingIds.map((logId) => db.ref(`workshops/${currentWorkshopId}/logs/${logId}`).remove())
-      );
-      showToast(`"${displayOpName}" pozitsiyasi o'chirib yuborildi`);
+      try {
+        await Promise.all(
+          matchingIds.map((logId) => db.ref(`workshops/${currentWorkshopId}/logs/${logId}`).remove())
+        );
+
+        if (workshopsCache[currentWorkshopId]?.logs) {
+          matchingIds.forEach((logId) => {
+            delete workshopsCache[currentWorkshopId].logs[logId];
+          });
+        }
+        renderAll();
+        showToast(`"${displayOpName}" pozitsiyasi o'chirib yuborildi`);
+      } catch (err) {
+        const msg = `O'chirishda xatolik yuz berdi: ${err && err.message ? err.message : "Baza ruxsatini tekshiring"}`;
+        if (errEl) errEl.textContent = msg;
+        alert(msg);
+      }
     }
 
     async function addModel() {
@@ -1627,10 +1666,9 @@
       const container = document.getElementById("chevarPositionsContainer");
       if (!container || !currentUser || isAdminUser(currentUser)) return;
 
-      const myKey = String(currentUser.login || "").toLowerCase();
       const myLogs = allLogs.filter((l) => {
-        const sameWorker = String(l.workerLogin || "").toLowerCase() === myKey;
-        const matchModel = modelFilter === "ALL" || l.modelId === modelFilter || l.modelName === modelFilter;
+        const sameWorker = isOwnChevarLog(l, currentUser);
+        const matchModel = modelFilter === "ALL" || l.modelId === modelFilter || normalizeKey(l.modelName) === normalizeKey(modelFilter);
         const matchStatus = statusFilter === "ALL" || (l.status || "kutilmoqda") === statusFilter;
         return sameWorker && matchModel && matchStatus && l.status !== "qaytarilgan";
       });
@@ -1644,8 +1682,8 @@
       myLogs.forEach((l) => {
         const mName = l.modelName || "Model";
         const opName = l.operationName || "Operatsiya";
-        const mNorm = mName.trim().toLowerCase();
-        const oNorm = opName.trim().toLowerCase();
+        const mNorm = normalizeKey(mName);
+        const oNorm = normalizeKey(opName);
         const key = `${mNorm}__${oNorm}`;
         if (!grouped[key]) {
           grouped[key] = {
@@ -1686,7 +1724,7 @@
       const activeLogs = allLogs.filter((l) => {
         const matchWorker = admin
           ? (workerFilter === "ALL" || String(l.workerLogin).toLowerCase() === workerFilter)
-          : String(l.workerLogin).toLowerCase() === currentUser.login;
+          : isOwnChevarLog(l, currentUser);
         return matchWorker && l.status !== "qaytarilgan";
       });
 
@@ -1726,7 +1764,7 @@
 
         Object.entries(mObj.operations || {}).forEach(([opId, op]) => {
           const opName = op.name || opId;
-          const colKey = opName.trim().toLowerCase();
+          const colKey = normalizeKey(opName);
           if (!seenOpKeys.has(colKey)) {
             seenOpKeys.add(colKey);
             opColumns.push({
@@ -1739,7 +1777,7 @@
 
         mLogs.forEach((l) => {
           const opName = l.operationName || "Operatsiya";
-          const colKey = opName.trim().toLowerCase();
+          const colKey = normalizeKey(opName);
           if (!seenOpKeys.has(colKey)) {
             seenOpKeys.add(colKey);
             opColumns.push({
@@ -1774,7 +1812,7 @@
         mLogs.forEach((l) => {
           const wKey = String(l.workerLogin || "").toLowerCase();
           if (!wKey) return;
-          if (!admin && wKey !== String(currentUser.login).toLowerCase()) return;
+          if (!admin && !isOwnChevarLog(l, currentUser)) return;
           if (admin && workerFilter !== "ALL" && wKey !== workerFilter) return;
           if (!seenWorkers.has(wKey)) {
             seenWorkers.add(wKey);
@@ -1794,7 +1832,7 @@
               .filter(
                 (l) =>
                   String(l.workerLogin || "").toLowerCase() === w.login &&
-                  String(l.operationName || "").trim().toLowerCase() === c.key
+                  normalizeKey(l.operationName) === c.key
               )
               .reduce((s, l) => s + (Number(l.count) || 0), 0);
             colTotals[c.key] += cnt;
@@ -1886,7 +1924,7 @@
         .filter((l) => {
           const matchWorker = admin
             ? (workerFilter === "ALL" || String(l.workerLogin).toLowerCase() === workerFilter)
-            : String(l.workerLogin).toLowerCase() === currentUser.login;
+            : isOwnChevarLog(l, currentUser);
           const matchModel = modelFilter === "ALL" || isLogForModel(l, modelFilter, models[modelFilter]?.name);
           const matchStatus = statusFilter === "ALL" || (l.status || "kutilmoqda") === statusFilter;
           return matchWorker && matchModel && matchStatus;
@@ -1928,7 +1966,7 @@
       const calcLogs = allLogs.filter((l) => {
         const matchWorker = admin
           ? (workerFilter === "ALL" || String(l.workerLogin).toLowerCase() === workerFilter)
-          : String(l.workerLogin).toLowerCase() === currentUser.login;
+          : isOwnChevarLog(l, currentUser);
         const matchModel = modelFilter === "ALL" || isLogForModel(l, modelFilter, models[modelFilter]?.name);
         return matchWorker && matchModel && l.status !== "qaytarilgan";
       });
@@ -2030,7 +2068,7 @@
 
         chevars.forEach((u) => {
           const uLogin = String(u.login).toLowerCase();
-          const uLogs = allLogs.filter((l) => String(l.workerLogin).toLowerCase() === uLogin && l.status !== "qaytarilgan");
+          const uLogs = allLogs.filter((l) => isOwnChevarLog(l, u) && l.status !== "qaytarilgan");
           const uCount = uLogs.reduce((s, l) => s + (Number(l.count) || 0), 0);
           const uEarned = uLogs.reduce((s, l) => s + (Number(l.total) || 0), 0);
 
@@ -2118,7 +2156,7 @@
 
       const oylikRows = chevars.map((u) => {
         const uLogin = String(u.login).toLowerCase();
-        const uLogs = allLogs.filter((l) => String(l.workerLogin).toLowerCase() === uLogin && l.status !== "qaytarilgan");
+        const uLogs = allLogs.filter((l) => isOwnChevarLog(l, u) && l.status !== "qaytarilgan");
         const uCount = uLogs.reduce((s, l) => s + (Number(l.count) || 0), 0);
         const uEarned = uLogs.reduce((s, l) => s + (Number(l.total) || 0), 0);
         const uModels = [...new Set(uLogs.map((l) => l.modelName).filter(Boolean))].join(", ");
