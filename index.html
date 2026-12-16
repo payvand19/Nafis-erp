@@ -447,11 +447,7 @@
       </div>
 
       <div class="card">
-        <div class="body grid-4">
-          <div class="stat-box">
-            <span>Har bir model bo‘yicha jami tikilgan ishlar soni</span>
-            <strong id="statCount">0 dona</strong>
-          </div>
+        <div class="body grid-3">
           <div class="stat-box">
             <span>Ish haqi (soni × narxi)</span>
             <strong id="statEarned">0 so'm</strong>
@@ -1842,7 +1838,7 @@
         renderChevarPositionsSummary(allLogs, modelFilter, statusFilter);
       }
 
-      const totalModelSewnCount = renderModelSheets(ws, models, allLogs, workerFilter, modelFilter, admin);
+      renderModelSheets(ws, models, allLogs, workerFilter, modelFilter, admin);
 
       const visibleLogs = allLogs
         .filter((l) => {
@@ -1908,7 +1904,6 @@
       const jarima = calcAdjs.filter((a) => a.type === "jarima").reduce((s, a) => s + (Number(a.amount) || 0), 0);
       const netPay = totalEarned + bonus - avans - jarima;
 
-      document.getElementById("statCount").textContent = `${Number(totalModelSewnCount || 0).toLocaleString()} dona`;
       document.getElementById("statEarned").textContent = `${totalEarned.toLocaleString()} so'm`;
       document.getElementById("statAdjSummary").textContent =
         `${avans.toLocaleString()} / ${bonus.toLocaleString()} / ${jarima.toLocaleString()}`;
