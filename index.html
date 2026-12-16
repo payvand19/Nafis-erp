@@ -523,7 +523,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div id="modelSheetsCard" class="card">
           <div class="body">
             <div class="section-head">
               <h3>Har bir model bo‘yicha tikilgan ishlar (operatsiyalar va tagida jami)</h3>
@@ -1117,6 +1117,7 @@
       document.getElementById("thActions").classList.toggle("hidden", !admin);
       document.getElementById("rahbarFilterWorker").classList.toggle("hidden", !admin);
       document.getElementById("chevarPositionsCard").classList.toggle("hidden", admin);
+      document.getElementById("modelSheetsCard").classList.toggle("hidden", !admin);
 
       if (!admin) {
         closeAdminCreateSexModal();
@@ -1650,6 +1651,11 @@
           : String(l.workerLogin).toLowerCase() === currentUser.login;
         return matchWorker && l.status !== "qaytarilgan";
       });
+
+      if (!admin) {
+        if (container) container.innerHTML = "";
+        return activeLogs.reduce((s, l) => s + (Number(l.count) || 0), 0);
+      }
 
       const modelKeys = Object.keys(models);
       activeLogs.forEach((l) => {
