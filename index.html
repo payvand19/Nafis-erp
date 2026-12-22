@@ -286,33 +286,6 @@
       gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px;
     }
 
-    .pos-summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .pos-summary-item {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .pos-summary-item strong {
-      display: block;
-      font-size: 14px;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-    .pos-summary-item .pos-qty {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--primary-dark);
-    }
-
     .error { color: var(--danger); font-size: 13px; margin: 8px 0; min-height: 18px; font-weight: 600; }
     .toast {
       position: fixed; bottom: 18px; right: 18px; background: #0f172a; color: #fff;
@@ -509,16 +482,6 @@
               </div>
             </div>
             <div id="workLimitError" class="error"></div>
-          </div>
-        </div>
-
-        <div id="chevarPositionsCard" class="card hidden">
-          <div class="body">
-            <div class="section-head">
-              <h3>Mening pozitsiyalar bo‘yicha jamlangan ishlarim</h3>
-              <span class="info-note" style="margin:0;">Har bir model va pozitsiya (operatsiya) bo‘yicha alohida yig‘indi</span>
-            </div>
-            <div id="chevarPositionsContainer" class="pos-summary-grid"></div>
           </div>
         </div>
 
@@ -1115,7 +1078,6 @@
       document.getElementById("btnExportExcel").classList.toggle("hidden", !admin);
       document.getElementById("thActions").classList.toggle("hidden", !admin);
       document.getElementById("rahbarFilterWorker").classList.toggle("hidden", !admin);
-      document.getElementById("chevarPositionsCard").classList.toggle("hidden", admin);
       document.getElementById("modelSheetsCard").classList.toggle("hidden", !admin);
 
       if (!admin) {
@@ -1594,56 +1556,6 @@
       showToast("Yozuv o'chirildi");
     }
 
-    function renderChevarPositionsSummary(allLogs, modelFilter, statusFilter) {
-      const container = document.getElementById("chevarPositionsContainer");
-      if (!container || !currentUser || isAdminUser(currentUser)) return;
-
-      const myKey = String(currentUser.login || "").toLowerCase();
-      const myLogs = allLogs.filter((l) => {
-        const sameWorker = String(l.workerLogin || "").toLowerCase() === myKey;
-        const matchModel = modelFilter === "ALL" || l.modelId === modelFilter || l.modelName === modelFilter;
-        const matchStatus = statusFilter === "ALL" || (l.status || "kutilmoqda") === statusFilter;
-        return sameWorker && matchModel && matchStatus && l.status !== "qaytarilgan";
-      });
-
-      if (!myLogs.length) {
-        container.innerHTML = `<div class="info-note">Hozircha tikilgan pozitsiyalar yo'q.</div>`;
-        return;
-      }
-
-      const grouped = {};
-      myLogs.forEach((l) => {
-        const mName = l.modelName || "Model";
-        const opName = l.operationName || "Operatsiya";
-        const key = `${mName.trim().toLowerCase()}__${opName.trim().toLowerCase()}`;
-        if (!grouped[key]) {
-          grouped[key] = {
-            modelName: mName,
-            opName: opName,
-            count: 0,
-            total: 0
-          };
-        }
-        grouped[key].count += Number(l.count) || 0;
-        grouped[key].total += Number(l.total) || 0;
-      });
-
-      container.innerHTML = Object.values(grouped)
-        .map(
-          (item) => `
-          <div class="pos-summary-item">
-            <div>
-              <span class="model-tag" style="margin-bottom:6px;">${escapeHtml(item.modelName)}</span>
-              <strong>Pozitsiya: ${escapeHtml(item.opName)}</strong>
-              <div class="pos-qty">${Number(item.count).toLocaleString()} dona</div>
-              <div class="info-note" style="margin-top:3px;">Jami: ${Number(item.total).toLocaleString()} so'm</div>
-            </div>
-          </div>
-        `
-        )
-        .join("");
-    }
-
     function renderModelSheets(ws, models, allLogs, workerFilter, modelFilter, admin) {
       const container = document.getElementById("modelSheetsContainer");
       const activeLogs = allLogs.filter((l) => {
@@ -1839,10 +1751,6 @@
       const statusFilter = document.getElementById("filterStatus").value || "ALL";
 
       updatePreviewTotal();
-      if (!admin) {
-        renderChevarPositionsSummary(allLogs, modelFilter, statusFilter);
-      }
-
       renderModelSheets(ws, models, allLogs, workerFilter, modelFilter, admin);
 
       const visibleLogs = allLogs
