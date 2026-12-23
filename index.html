@@ -408,6 +408,7 @@
         <div id="headerUserMeta" style="font-size: 12px; color: #cbd5e1; margin-top: 3px;"></div>
       </div>
       <div class="action-group">
+        <button id="btnAdminRenameSex" class="btn btn-sm btn-secondary hidden" onclick="renameWorkshopTitle()">Sex nomini o‘zgartirish</button>
         <button id="btnAdminCreateSex" class="btn btn-sm btn-secondary hidden" onclick="openAdminCreateSexModal()">Yangi sex ochish</button>
         <button id="btnExportExcel" class="btn btn-sm btn-success hidden" onclick="exportToExcel()">Excel hisobot</button>
         <button class="btn btn-sm btn-danger" onclick="logout()">Chiqish</button>
@@ -907,6 +908,19 @@
       });
     }
 
+    async function renameWorkshopTitle() {
+      if (!isAdminUser(currentUser) || !currentWorkshopId) return;
+      const ws = workshopsCache[currentWorkshopId] || {};
+      const currentTitle = ws.title || currentWorkshopId;
+      const nextTitleRaw = prompt("Sexning yangi nomini kiriting:", currentTitle);
+      if (nextTitleRaw === null) return;
+      const nextTitle = nextTitleRaw.trim();
+      if (!nextTitle) return alert("Sex nomi bo'sh bo'lmasligi kerak.");
+
+      await db.ref(`workshops/${currentWorkshopId}/title`).set(nextTitle);
+      showToast(`Sex nomi "${nextTitle}" ga o'zgartirildi`);
+    }
+
     function openAdminCreateSexModal() {
       if (!isAdminUser(currentUser)) return;
       document.getElementById("newSexError").textContent = "";
@@ -1082,6 +1096,7 @@
         : `Chevar: ${currentUser.name} (${currentUser.login}) — Faqat shaxsiy ishlar va oylik hisobi`;
 
       document.getElementById("adminNavBar").classList.toggle("hidden", !admin);
+      document.getElementById("btnAdminRenameSex").classList.toggle("hidden", !admin);
       document.getElementById("btnAdminCreateSex").classList.toggle("hidden", !admin);
       document.getElementById("btnExportExcel").classList.toggle("hidden", !admin);
       document.getElementById("thActions").classList.toggle("hidden", !admin);
