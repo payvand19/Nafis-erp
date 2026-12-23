@@ -743,6 +743,8 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
+    const HIDDEN_WORKSHOP_IDS = new Set(["nafis", "nafis_4096", "nafis_4278", "tekstil_0368"]);
+
     let workshopsCache = {};
     let currentWorkshopId = null;
     let currentUser = null;
@@ -852,7 +854,15 @@
       const sel = document.getElementById("workshopSelect");
       const prev = sel.value;
       sel.innerHTML = "";
+
+      let skippedFirstTekstil = false;
       Object.entries(data).forEach(([id, ws]) => {
+        if (HIDDEN_WORKSHOP_IDS.has(id)) return;
+        const titleStr = String(ws.title || id).trim().toLowerCase();
+        if (titleStr === "tekstil" && !skippedFirstTekstil) {
+          skippedFirstTekstil = true;
+          return;
+        }
         const opt = document.createElement("option");
         opt.value = id;
         opt.textContent = ws.title || id;
@@ -868,17 +878,15 @@
         selectLoginRole(roleParam);
       }
 
-      if (prev && data[prev]) {
+      if (prev && [...sel.options].some((o) => o.value === prev)) {
         sel.value = prev;
       } else if (sexParam) {
-        const match = Object.entries(data).find(
-          ([id, ws]) =>
-            id.toLowerCase() === sexParam.toLowerCase() ||
-            String(ws.title || "").toLowerCase() === sexParam.toLowerCase()
+        const match = [...sel.options].find(
+          (o) =>
+            o.value.toLowerCase() === sexParam.toLowerCase() ||
+            o.textContent.toLowerCase() === sexParam.toLowerCase()
         );
-        if (match) sel.value = match[0];
-      } else if (data.nafis) {
-        sel.value = "nafis";
+        if (match) sel.value = match.value;
       }
 
       if (loginParam && !document.getElementById("loginInput").value) {
