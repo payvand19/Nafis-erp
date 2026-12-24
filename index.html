@@ -656,7 +656,6 @@
                   <tr>
                     <th>Chevar</th>
                     <th>Tikkan modellari</th>
-                    <th>Jami dona</th>
                     <th>Ish haqi</th>
                     <th>Avans (-)</th>
                     <th>Bonus (+)</th>
@@ -1925,7 +1924,6 @@
         chevars.forEach((u) => {
           const uLogin = String(u.login).toLowerCase();
           const uLogs = allLogs.filter((l) => String(l.workerLogin).toLowerCase() === uLogin && l.status !== "qaytarilgan");
-          const uCount = uLogs.reduce((s, l) => s + (Number(l.count) || 0), 0);
           const uEarned = uLogs.reduce((s, l) => s + (Number(l.total) || 0), 0);
 
           const uModels = [...new Set(uLogs.map((l) => l.modelName).filter(Boolean))];
@@ -1943,7 +1941,6 @@
           tr.innerHTML = `
             <td><strong>${escapeHtml(u.name)}</strong><br><span style="font-size:11px; color:var(--muted);">${escapeHtml(u.login)}</span></td>
             <td>${uModelsHtml}</td>
-            <td>${uCount.toLocaleString()}</td>
             <td>${uEarned.toLocaleString()} so'm</td>
             <td>${uAvans.toLocaleString()}</td>
             <td>${uBonus.toLocaleString()}</td>
