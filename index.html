@@ -798,6 +798,17 @@
       return r === "admin" || r === "rahbar" || r === "manager" || l === "admin" || l === "rahbar";
     }
 
+    function isNafisTekstilWorkshop(wsId, ws) {
+      const titleNorm = String(ws?.title || "").trim().toLowerCase().replace(/[\s_-]+/g, " ");
+      const idNorm = String(wsId || "").trim().toLowerCase().replace(/[\s_-]+/g, " ");
+      return (
+        titleNorm === "nafis tekstil" ||
+        titleNorm.includes("nafis tekstil") ||
+        idNorm === "nafis tekstil" ||
+        idNorm.startsWith("nafis tekstil")
+      );
+    }
+
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -921,7 +932,8 @@
     }
 
     function openAdminCreateSexModal() {
-      if (!isAdminUser(currentUser)) return;
+      const ws = workshopsCache[currentWorkshopId] || {};
+      if (!isAdminUser(currentUser) || !isNafisTekstilWorkshop(currentWorkshopId, ws)) return;
       document.getElementById("newSexError").textContent = "";
       document.getElementById("adminCreateSexModal").classList.remove("hidden");
     }
@@ -932,7 +944,8 @@
     }
 
     async function createNewWorkshop() {
-      if (!isAdminUser(currentUser)) return;
+      const ws = workshopsCache[currentWorkshopId] || {};
+      if (!isAdminUser(currentUser) || !isNafisTekstilWorkshop(currentWorkshopId, ws)) return;
       const sexName = document.getElementById("newSexName").value.trim();
       const adminName = document.getElementById("newAdminName").value.trim() || "Boshliq";
       const adminLogin = document.getElementById("newAdminLogin").value.trim().toLowerCase();
@@ -1081,6 +1094,7 @@
     function configureRoleViews() {
       const ws = workshopsCache[currentWorkshopId] || {};
       const admin = isAdminUser(currentUser);
+      const canCreateSex = admin && isNafisTekstilWorkshop(currentWorkshopId, ws);
       const models = getModelsMap(ws);
 
       document.getElementById("headerWorkshopTitle").textContent = `${ws.title || currentWorkshopId} — Nafis ERP`;
@@ -1096,14 +1110,17 @@
 
       document.getElementById("adminNavBar").classList.toggle("hidden", !admin);
       document.getElementById("btnAdminRenameSex").classList.toggle("hidden", !admin);
-      document.getElementById("btnAdminCreateSex").classList.toggle("hidden", !admin);
+      document.getElementById("btnAdminCreateSex").classList.toggle("hidden", !canCreateSex);
       document.getElementById("btnExportExcel").classList.toggle("hidden", !admin);
       document.getElementById("thActions").classList.toggle("hidden", !admin);
       document.getElementById("rahbarFilterWorker").classList.toggle("hidden", !admin);
       document.getElementById("modelSheetsCard").classList.toggle("hidden", !admin);
 
-      if (!admin) {
+      if (!canCreateSex) {
         closeAdminCreateSexModal();
+      }
+
+      if (!admin) {
         switchSection("secWork");
       } else {
         switchSection(activeSectionId);
